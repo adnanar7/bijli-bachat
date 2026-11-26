@@ -8,8 +8,11 @@ import { fmtInt } from "@/lib/format";
 export const runtime = "nodejs";
 export const maxDuration = 15;
 
-const SYSTEM =
-  "Write 3 to 4 very short, simple sentences for a non-technical household. " +
+const LANG_NAME = { ur: "Urdu", en: "English" } as const;
+
+const systemFor = (lang: ExplainInput["language"]) =>
+  `Respond ONLY in ${LANG_NAME[lang]}. Never add a translation or any other language. ` +
+  "Write 3 to 4 very short, simple sentences (under 70 words in total) for a non-technical household. " +
   "Use ONLY the numbers provided. Do not add, change or compute any number. " +
   "Do not state legal rules as certain; say 'as per reports' and 'check with your DISCO'. " +
   "Urdu must be simple everyday Urdu, not formal. " +
@@ -44,7 +47,8 @@ function buildPrompt(i: ExplainInput): string {
   }
   lines.push(
     `- Reported rule: crossing 200 can mean higher rates for ${i.lockMonths} months; staying at or under 200 for ${i.lockMonths} months can restore protected rates.`,
-    "Explain what this means for the household and one simple thing to do next.",
+    "Explain what this means for the household and give a simple next step.",
+    `Answer in ${LANG_NAME[i.language]} only, 3 to 4 short sentences.`,
   );
   return lines.join("\n");
 }
@@ -69,7 +73,9 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, data: { text: template, source: "template" } }, { headers });
   }
 
-  const ai = await generateText({ system: SYSTEM, prompt: buildPrompt(input), timeoutMs: 8_000, temperature: 0.3 });
-  const result = guardExplanation(ai, allowedNumbers(input), template);
+  const ai = await generateText({ system: systemFor(input.language), prompt: buildPrompt(input), timeoutMs: 8_000, temperature: 0.3 });
+  const { reason, ...result } = guardExplanation(ai, allowedNumbers(input), template, input.language);
+  // Log only the rejection reason (never the text) so fallbacks can be diagnosed.
+  if (reason) console.info(`explain: template used (${reason}, ${input.language})`);
   return Response.json({ ok: true, data: result }, { headers });
 }

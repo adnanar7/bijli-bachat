@@ -37,7 +37,7 @@ export function Explanation({ input, offline = false }: { input: ExplainInput; o
       .then((j: { ok: boolean; data?: { text: string; source: "ai" | "template" } }) => {
         if (!j.ok || !j.data || j.data.source !== "ai") return;
         // Defense in depth: re-check numbers on the client too.
-        const g = guardExplanation(j.data.text, allowedNumbers(input), template);
+        const g = guardExplanation(j.data.text, allowedNumbers(input), template, input.language);
         if (g.source === "ai") cacheExplanation(key, g.text);
       })
       .catch(() => {

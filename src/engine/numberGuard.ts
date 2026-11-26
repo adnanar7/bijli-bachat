@@ -62,17 +62,41 @@ export function checkNumbers(text: string, allowed: number[]): GuardResult {
   return { ok: offending.length === 0 && !numberWords, offending, numberWords };
 }
 
+const ARABIC_SCRIPT = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/g;
+const LATIN_LETTER = /[A-Za-z]/g;
+
+/**
+ * The text must be in the requested language only (models sometimes append a
+ * translation). English: no Arabic-script letters. Urdu: more Arabic-script than
+ * Latin letters (a few Latin tokens like "Rs" or "DISCO" are fine).
+ */
+export function languageOk(text: string, lang: "ur" | "en"): boolean {
+  const arabic = (text.match(ARABIC_SCRIPT) ?? []).length;
+  const latin = (text.match(LATIN_LETTER) ?? []).length;
+  if (lang === "en") return arabic === 0;
+  return arabic > 0 && arabic > latin;
+}
+
 /**
  * Returns the AI text (digits normalized to Western) if it passes, else the fallback.
- * Empty / very long output is also rejected.
+ * Rejected: empty / very long output, wrong or mixed language, any number not in
+ * the allowed set, any spelled-out number.
  */
 export function guardExplanation(
   aiText: string | null | undefined,
   allowed: number[],
   fallback: string,
-): { text: string; source: "ai" | "template" } {
-  if (!aiText) return { text: fallback, source: "template" };
+  lang?: "ur" | "en",
+): { text: string; source: "ai" | "template"; reason?: GuardReason } {
+  const reject = (reason: GuardReason) => ({ text: fallback, source: "template" as const, reason });
+  if (!aiText) return reject("empty");
   const text = normalizeDigits(aiText).trim();
-  if (text.length < 10 || text.length > 900) return { text: fallback, source: "template" };
-  return checkNumbers(text, allowed).ok ? { text, source: "ai" } : { text: fallback, source: "template" };
+  if (text.length < 10 || text.length > 700) return reject("length");
+  if (lang && !languageOk(text, lang)) return reject("language");
+  const check = checkNumbers(text, allowed);
+  if (check.numberWords) return reject("number_words");
+  if (!check.ok) return reject("numbers");
+  return { text, source: "ai" };
 }
+
+export type GuardReason = "empty" | "length" | "language" | "number_words" | "numbers";

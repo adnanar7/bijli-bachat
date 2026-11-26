@@ -5,7 +5,7 @@ vi.mock("@google/genai", () => ({
   GoogleGenAI: class {
     models = { generateContent };
   },
-  ThinkingLevel: { LOW: "LOW" },
+  ThinkingLevel: { LOW: "LOW", MINIMAL: "MINIMAL" },
 }));
 
 const input = {

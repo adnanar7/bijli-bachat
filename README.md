@@ -142,7 +142,9 @@ npm run dev                    # http://localhost:3000
 | Env var | Required | Default | Notes |
 |---|---|---|---|
 | `GEMINI_API_KEY` | for photo reading + AI wording | — | Server-side only. Without it, scans return a friendly "type it in" error and explanations use the templates. Everything else works. |
-| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Any current Flash-class model with image input + structured output. |
+| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Primary model for reading bill and meter photos (most accurate). |
+| `GEMINI_FALLBACK_MODEL` | no | `gemini-3.5-flash-lite,gemini-3.1-flash-lite` | Tried in order if the primary is overloaded, errors, is slow or returns invalid output, all within the same time budget. |
+| `GEMINI_TEXT_MODEL` | no | `gemini-3.5-flash-lite` | Fast model for explanation wording (fits the 8-second limit). |
 
 **Deploy on Vercel:** import the repo, add the two env vars, and deploy. No database or other
 services are needed.
@@ -220,7 +222,11 @@ Decisions made where the brief was ambiguous:
 18. **First-time step indicator** hides after the user has visited the Plan screen once.
 19. **Read-aloud** uses an Urdu voice in Urdu mode and an English voice in English mode,
     and is hidden when the browser has no matching voice.
-20. **Gemini model default** is `gemini-3.8-flash`, the newest stable Flash model at build
+20. **Gemini models.** Photos try `gemini-3.8-flash` first, then fall back to Flash-Lite models when it is
+    busy (live testing showed frequent "503 high demand" on 3.8 Flash). The spec says "retry once"; the chain
+    retries on up to 2 other models instead, still within the 20 s / 15 s budget. Explanations use the fast
+    Flash-Lite model with minimal thinking (about 2 s). The guard also rejects wrong- or mixed-language output.
+    Photo default is `gemini-3.8-flash`, the newest stable Flash model at build
     time. Google's release notes (Sept 2026) say access to the 2.5 models is being limited to
     existing users, so it is not the default. Override it with `GEMINI_MODEL`.
 21. **Navigation:** the brief asked for 3 bottom-nav items. A 4th, **Home** (the dashboard), was added so the

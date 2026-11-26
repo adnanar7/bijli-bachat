@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkNumbers, extractNumbers, guardExplanation, hasNumberWords, normalizeDigits } from "../numberGuard";
+import { checkNumbers, extractNumbers, guardExplanation, hasNumberWords, languageOk, normalizeDigits } from "../numberGuard";
 import { allowedNumbers, templateExplanation } from "@/lib/explainTemplate";
 import type { ExplainInput } from "@/lib/schemas";
 
@@ -63,7 +63,7 @@ describe("checkNumbers", () => {
 describe("guardExplanation", () => {
   const fallback = templateExplanation(input);
   it("falls back to the template on a bad number", () => {
-    expect(guardExplanation("Your bill will be Rs 9,999.", allowed, fallback)).toEqual({ text: fallback, source: "template" });
+    expect(guardExplanation("Your bill will be Rs 9,999.", allowed, fallback)).toMatchObject({ text: fallback, source: "template", reason: "numbers" });
   });
   it("falls back on empty / missing output", () => {
     expect(guardExplanation(null, allowed, fallback).source).toBe("template");
@@ -73,12 +73,23 @@ describe("guardExplanation", () => {
     const r = guardExplanation("آپ نے ۱۹۲ یونٹ استعمال کیے، 200 سے صرف 8 کم۔", allowed, fallback);
     expect(r).toEqual({ text: "آپ نے 192 یونٹ استعمال کیے، 200 سے صرف 8 کم۔", source: "ai" });
   });
+  it("rejects wrong-language or mixed-language output", () => {
+    const en = "You used 192 units, 8 left before 200.";
+    const ur = "آپ نے 192 یونٹ استعمال کیے، 200 سے صرف 8 کم۔";
+    expect(guardExplanation(en, allowed, fallback, "en").source).toBe("ai");
+    expect(guardExplanation(ur, allowed, fallback, "ur").source).toBe("ai");
+    expect(guardExplanation(`${en}\n\n${ur}`, allowed, fallback, "en").source).toBe("template"); // appended translation
+    expect(guardExplanation(en, allowed, fallback, "ur").source).toBe("template");
+    expect(guardExplanation(`${ur} You used 192 units, only 8 are left before the limit of 200 units.`, allowed, fallback, "ur").source).toBe("template");
+    expect(languageOk("آپ کا بل Rs 3,010 ہے، اپنی DISCO سے تصدیق کریں۔", "ur")).toBe(true);
+  });
   it("the deterministic templates always pass their own guard (every verdict, both languages)", () => {
     for (const verdict of ["Safe", "Warning", "Crossed", "LockedOut"] as const) {
       for (const language of ["ur", "en"] as const) {
         const i = { ...input, verdict, language };
         const t = templateExplanation(i);
         expect(checkNumbers(t, allowedNumbers(i)), `${verdict}/${language}: ${t}`).toMatchObject({ ok: true });
+        expect(languageOk(t, language), `${verdict}/${language} language`).toBe(true);
       }
     }
   });

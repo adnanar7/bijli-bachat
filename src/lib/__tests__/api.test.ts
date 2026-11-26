@@ -9,7 +9,7 @@ vi.mock("@google/genai", () => ({
   GoogleGenAI: class {
     models = { generateContent };
   },
-  ThinkingLevel: { LOW: "LOW" },
+  ThinkingLevel: { LOW: "LOW", MINIMAL: "MINIMAL" },
 }));
 
 const fieldNull = { value: null, confidence: 0 };
@@ -130,16 +130,31 @@ describe("generateJson", () => {
     expect(r.ok).toBe(true);
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
-  it("gives a typed error after two bad outputs", async () => {
+  it("gives a typed error after every model returns bad output", async () => {
     const { generateJson } = await import("../gemini");
     generateContent.mockResolvedValue({ text: JSON.stringify({ reading: "abc" }) });
-    const r = await generateJson({ system: "s", parts: [{ text: "x" }], jsonSchema: {}, schema: MeterReadSchema, timeoutMs: 2000 });
+    const r = await generateJson({ system: "s", parts: [{ text: "x" }], jsonSchema: {}, schema: MeterReadSchema, timeoutMs: 5000 });
     expect(r).toEqual({ ok: false, error: "invalid_ai_output" });
-    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(generateContent).toHaveBeenCalledTimes(3); // primary + 2 fallbacks
+  });
+  it("falls back to the second model when the primary is overloaded", async () => {
+    const { generateJson, DEFAULT_MODEL, DEFAULT_FAST_MODEL } = await import("../gemini");
+    generateContent
+      .mockRejectedValueOnce(new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}'))
+      .mockResolvedValueOnce({ text: JSON.stringify({ reading: 812, confidence: 0.9, meterType: "analog" }) });
+    const r = await generateJson({ system: "s", parts: [{ text: "x" }], jsonSchema: {}, schema: MeterReadSchema, timeoutMs: 2000 });
+    expect(r).toEqual({ ok: true, data: { reading: 812, confidence: 0.9, meterType: "analog" } });
+    expect(generateContent.mock.calls.map((c) => c[0].model)).toEqual([DEFAULT_MODEL, DEFAULT_FAST_MODEL]);
+  });
+  it("uses a valid thinking level per model", async () => {
+    const { thinkingFor } = await import("../gemini");
+    expect(thinkingFor("gemini-3.5-flash-lite", "minimal")).toEqual({ thinkingLevel: "MINIMAL" });
+    expect(thinkingFor("gemini-3.8-flash", "minimal")).toEqual({ thinkingLevel: "LOW" }); // MINIMAL unsupported
+    expect(thinkingFor("gemini-2.5-flash", "low")).toBeUndefined();
   });
   it("maps SDK failures and timeouts to typed errors", async () => {
     const { generateJson } = await import("../gemini");
-    generateContent.mockRejectedValueOnce(new Error("quota"));
+    generateContent.mockRejectedValue(new Error("quota"));
     expect(await generateJson({ system: "s", parts: [], jsonSchema: {}, schema: MeterReadSchema, timeoutMs: 2000 })).toEqual({
       ok: false,
       error: "ai_unavailable",
