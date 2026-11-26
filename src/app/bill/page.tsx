@@ -72,7 +72,7 @@ export default function BillPage() {
       </Card>
 
       <CliffCard a={a} />
-      <Explanation input={explainInputFrom(a, lang)} />
+      <Explanation input={explainInputFrom(a, lang)} offline={isSample} />
       <Breakdown a={a} bill={bill} />
 
       <Button
