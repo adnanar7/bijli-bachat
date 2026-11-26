@@ -1,36 +1,242 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BijliBachat AI — بجلی بچت
 
-## Getting Started
+**Stop crossing 200 units before the bill arrives.**
+A mobile-first, Urdu-first (English toggle) web app for Pakistani households on the
+*protected* electricity category.
 
-First, run the development server:
+## The problem
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Households using up to 200 units a month get "protected" electricity rates. Going over
+200 units, even by 1 unit, can remove that status. Per widely reported rules, it can also
+lock the household into much higher non-protected rates for six months. Existing tools
+explain last month's bill after the damage is done. BijliBachat helps people **stay under
+200 during the month** and explains everything in simple Urdu.
+
+## What it does
+
+| Screen | What the user gets |
+|---|---|
+| **Landing** | One-line value prop, three entry points (scan, sample, manual), privacy note |
+| **Scan** | Bill photo (camera or gallery), compressed on the device, read by Gemini. "Enter manually instead" is always visible |
+| **Confirm** | Every extracted field can be edited. Low-confidence fields are highlighted; code-based sanity checks appear in a banner |
+| **Bill** | Gauge from 0 to 250 with 180 and 200 markers; verdict badge (color + icon + text); cliff cost for this month and for 6 months; per-line breakdown checked against the printed bill; plain-language explanation with read-aloud |
+| **Tracker** | Mid-month meter reading, typed or from a photo. Shows units left, a daily budget to stay under 195, the projected range, the likely crossing date, and the projected bill |
+| **Plan** | Appliance estimates calibrated to the bill, live what-if sliders, and a ranked plan ("Run the motor 30 minutes less per day: about 6.8 units, Rs 264 saved") |
+| **History / About** | Units-per-bill chart against the 200 line; privacy, limits, and the unverified rate table |
+
+## The core principle
+
+> **AI only reads and writes. The engine does all the math.**
+
+- **Reads:** OCR of a bill photo or meter photo, returned as JSON and validated with zod.
+  The user must press Confirm before any value is used.
+- **Writes:** Urdu or English wording of an explanation.
+- **Never:** calculates or invents a number. Every Rs and unit figure comes from the
+  deterministic TypeScript engine in `src/engine/`, or from the user's own confirmed input.
+- **Enforced:** `numberGuard.ts` extracts every number in the AI's wording (Urdu
+  and Arabic-Indic digits included) and rejects the text if any number is outside the
+  allowed set. It also rejects spelled-out numbers such as "two hundred" or "ہزار". On
+  rejection, timeout or error, the deterministic template is shown instead. The guard runs
+  on both the server and the client.
+
+## Architecture
+
+```
+ Phone (browser, localStorage only)                 Server (Next.js route handlers)
+ ┌──────────────────────────────────────┐          ┌────────────────────────────────┐
+ │ Scan / Meter photo                   │  image   │ /api/extract   /api/read-meter │
+ │  canvas compress ≤1600px, JPEG 0.8  ─┼─────────▶│  4 MB cap · type check         │
+ │                                      │          │  per-IP rate limit · timeout   │
+ │ Confirm screen  ◀── JSON + confidence┼──────────│  Gemini JSON mode + schema     │
+ │  (user edits + presses Confirm)      │          │  zod validate, retry once      │
+ │                                      │          │  typed errors · no image kept  │
+ │ ┌──────────────────────────────────┐ │          ├────────────────────────────────┤
+ │ │ src/engine (pure, unit-tested)   │ │ numbers  │ /api/explain                   │
+ │ │  tariff · projection · appliances│─┼─────────▶│  input = engine output only    │
+ │ │  sanity · numberGuard · dates    │ │          │  Gemini wording (8 s timeout)  │
+ │ └──────────────────────────────────┘ │◀─────────┼─ numberGuard ✓ or template     │
+ │ zustand + persist (localStorage)     │  text    └────────────────────────────────┘
+ └──────────────────────────────────────┘
+   "Try a sample" path: engine-generated bills, zero network calls.
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```
+src/
+  app/            pages: / scan confirm manual sample bill tracker plan history about
+  app/api/        extract · read-meter · explain (server-only Gemini)
+  engine/         tariff.config.json · tariff · projection · appliances · sanity · numberGuard · dates
+  engine/__tests__/  tariff · projection · appliances · sanity · numberGuard · samples · realBills (skipped until filled)
+  lib/            gemini · schemas (zod) · aiSchemas · image · store · format · rateLimit · *Model glue
+  data/           samples (4 illustrative bills) · appliances (presets)
+  i18n/           ur.ts · en.ts · useT() · language store
+  components/     Gauge · Verdict · BillForm · tracker/* · ui …
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tariff sources and the unverified list
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All values live in [`src/engine/tariff.config.json`](src/engine/tariff.config.json). They come
+from the project brief, which uses widely reported figures. **Every value is
+`verified: false`** until it is checked against a real bill. The About screen shows the
+same table.
 
-## Learn More
+| Item | Value used | Status |
+|---|---|---|
+| Effective from | 2025-07-01 | unverified (date assumed) |
+| Protected energy | 1–100 @ Rs 10.54 · 101–200 @ Rs 13.01 | unverified |
+| Non-protected energy | 1–100 @ 22.44 · 101–200 @ 28.91 · 201–300 @ 33.10 · 701+ @ 47.69 | unverified |
+| Non-protected 301–400 / 401–500 / 501–600 / 601–700 | 38.00 / 40.42 / 42.84 / 45.27 | **placeholders** (interpolated between 38 and 47.69) |
+| Protected fixed | Rs 200 (≤100 units) · Rs 300 (≤200 units) | unverified |
+| Non-protected fixed | Rs 275 / 300 / 350 (≤100 / ≤200 / ≤300) | unverified |
+| Non-protected fixed above 300 | Rs 350 | **placeholder** |
+| `fixedChargeBasis` | `per_kw` (× sanctioned load) — switchable to `flat_by_bracket` | unverified (reports conflict) |
+| `slabMode` | `incremental` — switchable to `all_units_at_slab_rate` | unverified |
+| `protectedLimit` / `lockMonths` / `warnAt` / `safetyLine` | 200 / 6 / 180 / 195 | unverified |
 
-To learn more about Next.js, take a look at the following resources:
+Taxes are **not modeled**: GST, electricity duty, FC surcharge, FPA, QTA and TV fee. On a real
+bill they are shown as pass-through lines. For hypothetical bills (projections, plans,
+cliffs) they are estimated as `taxRatio = (total − energy − fixed) / (energy + fixed)` from
+the user's own bill, and every such number is labeled *approximate*.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Real-bill check:** [`realBills.fixtures.ts`](src/engine/__tests__/realBills.fixtures.ts) has
+three empty fixtures. Its test is skipped until they are filled from real bills. No values
+are fabricated.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Limitations
 
-## Deploy on Vercel
+- **Projections are estimates.** They extrapolate the user's own recent daily rate. With
+  one reading the range is ±15 %; with more readings it uses the lowest and highest recent
+  rates.
+- **Rules vary by DISCO.** The six-month lock and the way back to protected status are
+  shown as "as per reports — check with your DISCO", never as certain.
+- **Taxes are approximate** for anything that isn't the printed bill.
+- **Photo reading can be wrong.** Bill and meter OCR always go through an editable
+  confirm step with sanity checks, and low-confidence values are highlighted.
+- Rates are unverified (see above). When the engine and the printed bill disagree, the
+  bill screen says so, and the printed bill is what the user pays.
+- Rate limiting is in-memory, so it is best-effort per serverless instance.
+- No service worker. The PWA can be added to the home screen, but pages that haven't
+  been loaded yet need a connection.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Requirements: Node 20.9+ (developed on Node 24) and npm.
+
+```bash
+npm install
+cp .env.example .env.local     # then add your key
+npm run dev                    # http://localhost:3000
+```
+
+| Env var | Required | Default | Notes |
+|---|---|---|---|
+| `GEMINI_API_KEY` | for photo reading + AI wording | — | Server-side only. Without it, scans return a friendly "type it in" error and explanations use the templates. Everything else works. |
+| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Any current Flash-class model with image input + structured output. |
+
+**Deploy on Vercel:** import the repo, add the two env vars, and deploy. No database or other
+services are needed.
+
+Useful links for demos: `/sample?id=safe|warning|crossed|lockedout` loads a sample bill
+directly, and `?lang=en` or `?lang=ur` sets the language on any page.
+
+## Tests
+
+```bash
+npm test            # Vitest — engine, sanity, projection, appliances, numberGuard, API safeguards
+npm run typecheck   # tsc --noEmit (strict)
+npm run lint        # ESLint (next/core-web-vitals + TS)
+npm run build       # production build
+```
+
+Coverage includes:
+- tariff boundaries 0/1/100/101/199/200/201/300/301/700/701, for both categories and
+  both slab modes;
+- fixed charges under both bases;
+- `cliffCost` monotonic and positive at 201;
+- verdict boundaries;
+- projection edge cases: zero days, reading below previous, future-dated reading,
+  already over 200, cycle longer than 35 days;
+- calibration and plan ranking;
+- number-guard rejection, including Urdu digits and number words;
+- route safeguards with Gemini mocked: size, type, rate limit, retry once, no raw errors,
+  PII fields stripped.
+
+## Assumptions
+
+Decisions made where the brief was ambiguous:
+
+1. **Crossing 200 bills the whole month at non-protected rates.** A protected household
+   that consumes more than 200 units in a month is billed at non-protected energy and fixed
+   rates for that month. This is the "cliff".
+2. **Verdict precedence.** Over 200 units is always **Crossed**, even if the bill already says
+   non-protected. **LockedOut** applies to non-protected bills at or under 200. 200 is
+   protected; 201 is crossed.
+3. **Cliff for bills at or under 200** is shown as the cost of going *1 unit over*: the
+   bill at 201 units non-protected minus the bill at 200 units protected.
+4. **Six-month cost** = `lockMonths × oneMonthCliff`, assuming the household keeps using
+   about the same units at non-protected rates each month. It is labeled "if the rule
+   applies".
+5. **Tax ratio** is clamped to ≥ 0. If the bill lacks energy, fixed or total, the ratio is
+   0, so hypothetical amounts exclude taxes and are labeled approximate.
+6. **Fixed-charge bracket** is chosen by the month's units. Under `per_kw` the bracket
+   amount is multiplied by sanctioned load. Manual entry pre-fills a load of 1 kW, which the
+   user can change and must confirm.
+7. **Higher non-protected slabs** (301–700) are linearly interpolated placeholders between
+   Rs 38.00 and Rs 47.69.
+8. **Dates on bills** are parsed as day-month-year (Pakistani format). Unparseable dates
+   are left blank and flagged for the user.
+9. **Projection "now"** is the latest reading's date. Days remaining run to the editable
+   expected next reading date (default: previous reading + 30 days).
+10. **Daily budget** targets the 195 safety line. The 200 hard line is shown alongside.
+11. **Crossing date** is the first day units exceed 200 at the expected rate. The earliest
+    date, at the high rate, is shown as "with heavier use".
+12. **Meter-reading sanity:** a new reading below the previous one, or implying 40 or more
+    units per day, or with a future date, blocks "Add reading" until fixed.
+13. **Plan:** cuts are made in 15-minute steps, never more than **50 % of an appliance's
+    usual daily time**, and never on appliances marked essential (the fridge by default).
+    The plan period is the days left until the next reading when a tracker projection
+    exists, otherwise 30 days based on the last bill.
+14. **Calibration** uses the bill's units. If the estimate is below the bill, the gap is
+    shown as "other loads". If above, all appliances are scaled down proportionally and the
+    user is told their hours look too high.
+15. **Sample bills** are engine-generated, with an illustrative 18 % tax line. They are
+    clearly badged, dated relative to today so the tracker demo is always mid-cycle, and
+    never call the AI.
+16. **"Offline" sample path** means zero API or AI calls. Page code still loads from the
+    host because there is no service worker.
+17. Two small routes were added beyond the brief's folder list: `/sample` (sample picker)
+    and `/manual` (opens Confirm with an empty form). `/history` was added in Phase 8.
+18. **First-time step indicator** hides after the user has visited the Plan screen once.
+19. **Read-aloud** uses an Urdu voice in Urdu mode and an English voice in English mode,
+    and is hidden when the browser has no matching voice.
+20. **Gemini model default** is `gemini-3.8-flash`, the newest stable Flash model at build
+    time. Google's release notes (Sept 2026) say access to the 2.5 models is being limited to
+    existing users, so it is not the default. Override it with `GEMINI_MODEL`.
+
+## Privacy
+
+- Photos are compressed on the device, sent once to read numbers, and never stored or
+  logged. Re-encoding also strips EXIF metadata.
+- The extraction schema has **no** name, address, CNIC or reference-number fields. Any
+  extra fields the model returns are stripped by zod.
+- All user data lives in the browser's localStorage. There are no accounts and no database.
+  About → "Delete all my data" wipes it.
+
+## Disclosure: APIs, libraries and AI tools
+
+| What | Version | Used for |
+|---|---|---|
+| **Google Gemini API** via `@google/genai` | ^3.6.1 | Bill OCR, meter OCR, wording of explanations (server-side only) |
+| **Next.js** (App Router, Turbopack) | 16.4.6 | Framework, route handlers |
+| **React / React DOM** | 19.3.0 | UI |
+| **TypeScript** (strict) | ^5 | Language |
+| **Tailwind CSS** + `@tailwindcss/turbopack` | 4.3.3 | Styling (logical properties for RTL) |
+| **zod** | ^4.6.7 | Validation of all AI output and API input |
+| **zustand** (+ persist middleware) | ^5.1.0 | State, persisted to localStorage |
+| **recharts** | ^3.11.1 | History line chart |
+| **Vitest** | ^5.1.2 | Unit tests |
+| **ESLint** + `eslint-config-next` | ^9 / 16.4.6 | Linting |
+| **Google Fonts** via `next/font`: Noto Nastaliq Urdu, Noto Naskh Arabic, Inter | — | Urdu text (Nastaliq default, Naskh one-line switch in `globals.css`), English text and all numerals |
+| Browser APIs: Canvas, `createImageBitmap`, Web Speech `speechSynthesis`, localStorage | — | Image compression, read-aloud, persistence |
+| **Claude Code** (Anthropic), an AI coding assistant | — | Wrote and tested this codebase with the developer |
+
+No other services, analytics or trackers are used.
