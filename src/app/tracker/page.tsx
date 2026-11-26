@@ -101,7 +101,7 @@ function Results({ tracker }: { tracker: TrackerState }) {
   return (
     <>
       <Card className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3 text-center">
+        <div className="tiles text-center">
           <div className="rounded-2xl bg-brand-50 p-3">
             <p className="text-sm font-semibold text-brand-800">{t("tracker.unitsLeft")}</p>
             <Num className="block text-5xl font-extrabold text-brand-800">{fmtInt(unitsLeft)}</Num>
@@ -154,7 +154,7 @@ function Results({ tracker }: { tracker: TrackerState }) {
           </p>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="tiles">
           <div className="rounded-2xl bg-paper p-3">
             <p className="text-xs text-muted">{t("tracker.projectedBill")}</p>
             <Money value={p.billExpected.total} className="block text-xl font-bold" />

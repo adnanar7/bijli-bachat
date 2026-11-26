@@ -151,7 +151,7 @@ export default function PlanPage() {
           )}
         </div>
         <p className="text-sm text-muted">{t("whatif.desc")}</p>
-        <div className="sticky top-16 z-10 -mx-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-card/95 p-2 backdrop-blur" aria-live="polite">
+        <div className="sticky top-16 z-10 -mx-2 tiles rounded-2xl border border-line bg-card/95 p-2 backdrop-blur" aria-live="polite">
           <div className="rounded-xl bg-paper p-2 text-center">
             <p className="text-xs text-muted">{t("whatif.units")}</p>
             <Num className="text-2xl font-extrabold">{fmtInt(wi.units)}</Num>
@@ -160,7 +160,7 @@ export default function PlanPage() {
             <p className="text-xs text-muted">{t("whatif.bill")}</p>
             <Money value={wi.bill} className="text-2xl font-extrabold" />
           </div>
-          <div className="col-span-2">
+          <div className="tile-full">
             <VerdictBadge verdict={wiVerdict} size="sm" />{" "}
             {baseline.source === "projection" && (
               <span className="text-xs text-muted">
@@ -259,7 +259,7 @@ function ApplianceList() {
                 {t("appl.perMonth", { units: fmt1(unitsPerMonth(a) * cal.scale) })}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="tiles tiles-3">
               <NumInput label={t("appl.hours")} value={a.hoursPerDay} onCommit={(v) => updateAppliance(a.id, { hoursPerDay: Math.min(24, num(v, a.hoursPerDay)) })} />
               <NumInput label={t("appl.watts")} value={a.watts} onCommit={(v) => updateAppliance(a.id, { watts: Math.min(10000, num(v, a.watts)) })} />
               <NumInput label={t("appl.count")} value={a.count} onCommit={(v) => updateAppliance(a.id, { count: Math.min(50, Math.round(num(v, a.count))) })} />

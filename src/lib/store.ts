@@ -75,6 +75,8 @@ interface AppState {
 
   cacheExplanation: (key: string, text: string) => void;
   setFlowDone: (v: boolean) => void;
+  /** Wipe everything this app stored on the device. */
+  resetAll: () => void;
 }
 
 /** Tracker prefill from a confirmed bill: its current reading starts the new cycle. */
@@ -158,6 +160,16 @@ export const useAppStore = create<AppState>()(
         set({ explainCache: Object.fromEntries(entries.slice(-40)) });
       },
       setFlowDone: (flowDone) => set({ flowDone }),
+      resetAll: () =>
+        set({
+          draft: null,
+          bill: null,
+          tracker: null,
+          appliances: defaultAppliances(),
+          history: [],
+          explainCache: {},
+          flowDone: false,
+        }),
     }),
     {
       name: "bb-app",

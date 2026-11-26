@@ -2,10 +2,14 @@
 
 import { useT } from "@/i18n";
 import { LinkButton } from "@/components/ui";
-import { IconCamera, IconDoc, IconPencil, IconShield } from "@/components/icons";
+import { IconCamera, IconDoc, IconHistory, IconPencil, IconShield } from "@/components/icons";
+import { useHydrated } from "@/components/Hydrator";
+import { useAppStore } from "@/lib/store";
 
 export default function Landing() {
   const { t } = useT();
+  const hydrated = useHydrated();
+  const hasBill = useAppStore((s) => s.bill !== null);
   return (
     <main className="flex flex-col gap-6 py-8">
       <section className="flex flex-col gap-3">
@@ -25,7 +29,12 @@ export default function Landing() {
       </ol>
 
       <div className="flex flex-col gap-3">
-        <LinkButton href="/scan">
+        {hydrated && hasBill && (
+          <LinkButton href="/bill">
+            <IconHistory /> {t("landing.continue")}
+          </LinkButton>
+        )}
+        <LinkButton href="/scan" variant={hydrated && hasBill ? "secondary" : "primary"}>
           <IconCamera /> {t("landing.scan")}
         </LinkButton>
         <LinkButton href="/sample" variant="secondary">

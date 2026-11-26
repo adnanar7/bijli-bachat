@@ -20,7 +20,7 @@ export function BottomNav() {
       aria-label={t("nav.main")}
       className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur"
     >
-      <ul className="mx-auto grid h-[4.5rem] max-w-md grid-cols-3">
+      <ul className="mx-auto grid min-h-[4.5rem] max-w-md grid-cols-3">
         {ITEMS.map(({ href, key, Icon }) => {
           const active = path.startsWith(href);
           return (

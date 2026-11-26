@@ -2,19 +2,27 @@
 
 import Link from "next/link";
 import { useLangStore, useT } from "@/i18n";
-import { IconBolt, IconGlobe } from "./icons";
+import { IconBolt, IconGlobe, IconInfo } from "./icons";
 
 export function Header() {
   const { t, lang } = useT();
   const toggle = useLangStore((s) => s.toggle);
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-md items-center justify-between px-4">
+      <div className="mx-auto flex min-h-16 max-w-md flex-wrap items-center justify-between gap-x-2 px-4 py-1">
         <Link href="/" className="flex min-h-12 items-center gap-2 font-bold text-brand-700">
           <span className="grid size-9 place-items-center rounded-xl bg-brand-700 text-white">
             <IconBolt size={20} />
           </span>
           <span className="text-lg">{t("app.name")}</span>
+        </Link>
+        <div className="flex items-center gap-1">
+        <Link
+          href="/about"
+          aria-label={t("nav.about")}
+          className="grid size-12 place-items-center rounded-full text-brand-700 hover:bg-brand-50"
+        >
+          <IconInfo size={22} />
         </Link>
         <button
           type="button"
@@ -25,6 +33,7 @@ export function Header() {
           <IconGlobe size={18} />
           <span lang={lang === "ur" ? "en" : "ur"}>{t("lang.toggle")}</span>
         </button>
+        </div>
       </div>
     </header>
   );

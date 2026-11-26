@@ -80,6 +80,26 @@ html[lang="ur"] :where(h1, h2, h3) {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Side-by-side tiles that reflow: two (or three) per row at normal text size,
+ * one per row when text is scaled up (basis is in rem, so it grows with text).
+ */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.tiles > * {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.tiles-3 > * {
+  flex-basis: 5.5rem;
+}
+.tiles > .tile-full {
+  flex-basis: 100%;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-brand-500);
   outline-offset: 2px;

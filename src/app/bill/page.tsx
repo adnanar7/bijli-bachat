@@ -14,7 +14,7 @@ import { Explanation } from "@/components/Explanation";
 import { NeedBill, PageSkeleton } from "@/components/PageStates";
 import { StepIndicator } from "@/components/StepIndicator";
 import { Button, Card, LinkButton, Num, StickyAction, Tag } from "@/components/ui";
-import { IconCheck, IconGauge, IconPencil } from "@/components/icons";
+import { IconCheck, IconGauge, IconHistory, IconPencil } from "@/components/icons";
 import { toast } from "@/components/Toaster";
 
 export default function BillPage() {
@@ -54,7 +54,7 @@ export default function BillPage() {
         <div className="w-full">
           <VerdictBadge verdict={a.verdict} />
         </div>
-        <div className="grid w-full grid-cols-2 gap-3 text-center">
+        <div className="tiles w-full text-center">
           <div className="rounded-2xl bg-paper p-3">
             <p className="text-xs text-muted">{t("bill.unitsLeft")}</p>
             <Num className="text-2xl font-bold">{fmtInt(a.unitsLeft)}</Num>
@@ -84,6 +84,9 @@ export default function BillPage() {
       >
         <IconPencil size={18} /> {t("bill.edit")}
       </Button>
+      <LinkButton href="/history" variant="ghost">
+        <IconHistory size={18} /> {t("history.link")}
+      </LinkButton>
 
       <StickyAction>
         <LinkButton href="/tracker">

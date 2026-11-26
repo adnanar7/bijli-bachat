@@ -27,6 +27,10 @@ export const metadata: Metadata = {
   title: "BijliBachat AI — بجلی بچت",
   description: "Stop crossing 200 units before the bill arrives. Urdu-first electricity bill helper.",
   applicationName: "BijliBachat",
+  manifest: "/manifest.json",
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "BijliBachat", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

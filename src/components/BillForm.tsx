@@ -228,7 +228,7 @@ export function BillForm({
             {t("field.isProtected")} <span aria-hidden className="text-danger">*</span>
             {lowConf("isProtected") && <PleaseCheck />}
           </legend>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="tiles">
             {([true, false] as const).map((v) => (
               <label
                 key={String(v)}
@@ -250,11 +250,11 @@ export function BillForm({
           </div>
         </fieldset>
         {numField("sanctionedLoadKw", { required: true, help: "field.sanctionedLoadKw.help" })}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="tiles">
           {numField("previousReading")}
           {numField("currentReading")}
         </div>
-        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+        <div className="tiles">
           {dateField("previousReadingDate")}
           {dateField("readingDate")}
         </div>

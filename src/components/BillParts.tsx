@@ -37,7 +37,7 @@ export function CliffCard({ a }: { a: BillAnalysis }) {
     <Card>
       <h2 className="text-lg font-bold text-brand-800">{t("bill.cliff.title")}</h2>
       <p className="mt-1 text-sm text-muted">{crossed ? t("bill.cliff.crossedBody") : t("bill.cliff.safeBody")}</p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="tiles mt-4">
         <div className="rounded-2xl bg-danger-bg p-3">
           <p className="text-xs font-semibold text-danger">{t("bill.cliff.month")}</p>
           <Money value={a.cliff.oneMonthCliff} className="block text-2xl font-bold text-danger" />
@@ -96,7 +96,8 @@ export function Breakdown({ a, bill }: { a: BillAnalysis; bill: ConfirmedBill })
         </p>
       )}
 
-      <table className="mt-3 w-full text-sm">
+      <div className="relative -mx-1 mt-3 overflow-x-auto px-1">
+      <table className="w-full min-w-[18rem] text-sm">
         <thead>
           <tr className="text-xs text-muted">
             <th scope="col" className="py-2 text-start font-medium"></th>
@@ -115,7 +116,7 @@ export function Breakdown({ a, bill }: { a: BillAnalysis; bill: ConfirmedBill })
                   {k === "energy" && (
                     <ul className="mt-1 text-xs font-normal text-muted">
                       {a.breakdown.map((b) => (
-                        <li key={b.from} className="whitespace-nowrap">
+                        <li key={b.from}>
                           {t("bill.slabLine", { units: fmtInt(b.units), rate: fmtRate(b.rate, lang) })}
                         </li>
                       ))}
@@ -148,6 +149,7 @@ export function Breakdown({ a, bill }: { a: BillAnalysis; bill: ConfirmedBill })
           </tr>
         </tbody>
       </table>
+      </div>
     </Card>
   );
 }
