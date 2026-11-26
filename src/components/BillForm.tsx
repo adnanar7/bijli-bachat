@@ -223,11 +223,14 @@ export function BillForm({
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand-800">{t("confirm.sectionUsage")}</h2>
         {numField("unitsConsumed", { required: true, big: true })}
-        <fieldset>
+        <fieldset aria-describedby="isProtected-help">
           <legend className="mb-1 font-semibold">
             {t("field.isProtected")} <span aria-hidden className="text-danger">*</span>
             {lowConf("isProtected") && <PleaseCheck />}
           </legend>
+          <p id="isProtected-help" className="mb-2 text-xs text-muted">
+            {t("field.isProtected.help")}
+          </p>
           <div className="tiles">
             {([true, false] as const).map((v) => (
               <label

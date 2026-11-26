@@ -189,6 +189,7 @@ export const en: Dict = {
   "field.sanctionedLoadKw": "Sanctioned load (kW)",
   "field.sanctionedLoadKw.help": "Printed on your bill as \"Sanctioned Load\".",
   "field.isProtected": "Is your bill protected?",
+  "field.isProtected.help": "Protected means every bill in the last 6 months was 200 units or less, so you get cheaper rates. Check the tariff line on your bill: it says Protected or Non-Protected. Not sure? Choose \"Yes\" only if all your last 6 bills were 200 units or less.",
   "field.protectedYes": "Yes, protected",
   "field.protectedNo": "No, non-protected",
   "field.previousReading": "Previous reading",

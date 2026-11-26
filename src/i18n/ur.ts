@@ -189,6 +189,7 @@ export const ur = {
   "field.sanctionedLoadKw": "منظور شدہ لوڈ (kW)",
   "field.sanctionedLoadKw.help": "بل پر Sanctioned Load لکھا ہوتا ہے۔",
   "field.isProtected": "کیا آپ کا بل پروٹیکٹڈ ہے؟",
+  "field.isProtected.help": "پروٹیکٹڈ یعنی پچھلے 6 مہینے ہر بل 200 یونٹ یا کم تھا، اس لیے سستے ریٹ ملتے ہیں۔ بل پر ٹیرف والی لائن دیکھیں، وہاں Protected یا Non-Protected لکھا ہوتا ہے۔ معلوم نہ ہو تو \"ہاں\" تب ہی چنیں جب پچھلے 6 مہینے ہر بل 200 یونٹ یا کم ہو۔",
   "field.protectedYes": "ہاں، پروٹیکٹڈ",
   "field.protectedNo": "نہیں، نان پروٹیکٹڈ",
   "field.previousReading": "پچھلی ریڈنگ",
