@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
+/*
+ * Font strategy: Inter is listed FIRST so every Latin letter and every numeral
+ * renders in Inter (Western digits everywhere). Inter has no Arabic-script
+ * glyphs, so Urdu text falls through to the Urdu font.
+ *
+ * To switch Urdu from Nastaliq to Naskh (e.g. if Nastaliq clips on Android),
+ * change this ONE line to: --font-urdu: var(--font-naskh);
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-urdu: var(--font-nastaliq);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --color-brand-50: #eef7f1;
+  --color-brand-100: #d5ecdd;
+  --color-brand-200: #a9d6ba;
+  --color-brand-500: #2f855a;
+  --color-brand-600: #1f6b47;
+  --color-brand-700: #14553a;
+  --color-brand-800: #0e412c;
+  --color-brand-900: #0a2f20;
+
+  --color-paper: #faf7f1;
+  --color-card: #ffffff;
+  --color-ink: #1c2420;
+  --color-muted: #55615a;
+  --color-line: #e5dfd3;
+
+  /* Status colors (used ONLY for status, always paired with icon + text) */
+  --color-safe: #1f7a4a;
+  --color-safe-bg: #e6f4ec;
+  --color-warn: #8a5a00;
+  --color-warn-bg: #fff3d6;
+  --color-warn-line: #e0a526;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-locked: #6b3fa0;
+  --color-locked-bg: #f1eafa;
+
+  --font-sans: var(--font-inter), var(--font-urdu), system-ui, sans-serif;
+  --font-num: var(--font-inter), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+/* Urdu: Nastaliq needs tall lines, slightly larger size, and vertical padding to avoid clipping. */
+html[lang="ur"] {
+  font-size: 112.5%;
+}
+html[lang="ur"] body {
+  line-height: 2.1;
+}
+html[lang="ur"] :where(h1, h2, h3, p, label, button, a, li, span, td, th, legend, summary) {
+  padding-block: 0.05em;
+}
+html[lang="ur"] :where(h1, h2, h3) {
+  line-height: 2;
+}
+
+/* Numbers always Inter, always left-to-right, isolated inside RTL text. */
+.num {
+  font-family: var(--font-num);
+  unicode-bidi: isolate;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button,
+[role="button"],
+label {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* prevents iOS zoom on focus */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #ece6da 0px, #f6f2ea 60px, #ece6da 120px);
+  background-size: 400px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 10px;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }
