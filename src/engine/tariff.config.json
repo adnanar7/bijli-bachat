@@ -1,0 +1,38 @@
+{
+  "$comment": "ALL values unverified. Taken from the project brief (widely reported figures). Confirm against a real bill, then flip verified to true. Entries with placeholder:true are interpolated guesses that MUST be replaced. Taxes/GST/duties/FPA/QTA are NOT modeled.",
+  "effectiveFrom": { "value": "2025-07-01", "verified": false },
+  "slabMode": { "value": "incremental", "options": ["incremental", "all_units_at_slab_rate"], "verified": false },
+  "fixedChargeBasis": { "value": "per_kw", "options": ["flat_by_bracket", "per_kw"], "verified": false },
+  "protectedLimit": { "value": 200, "verified": false },
+  "lockMonths": { "value": 6, "verified": false },
+  "warnAt": { "value": 180, "verified": false },
+  "safetyLine": { "value": 195, "verified": false },
+  "protected": {
+    "energySlabs": [
+      { "from": 1, "to": 100, "rate": 10.54, "verified": false },
+      { "from": 101, "to": 200, "rate": 13.01, "verified": false }
+    ],
+    "fixedCharges": [
+      { "upTo": 100, "amount": 200, "verified": false },
+      { "upTo": 200, "amount": 300, "verified": false }
+    ]
+  },
+  "nonProtected": {
+    "energySlabs": [
+      { "from": 1, "to": 100, "rate": 22.44, "verified": false },
+      { "from": 101, "to": 200, "rate": 28.91, "verified": false },
+      { "from": 201, "to": 300, "rate": 33.1, "verified": false },
+      { "from": 301, "to": 400, "rate": 38.0, "verified": false, "placeholder": true },
+      { "from": 401, "to": 500, "rate": 40.42, "verified": false, "placeholder": true },
+      { "from": 501, "to": 600, "rate": 42.84, "verified": false, "placeholder": true },
+      { "from": 601, "to": 700, "rate": 45.27, "verified": false, "placeholder": true },
+      { "from": 701, "to": null, "rate": 47.69, "verified": false }
+    ],
+    "fixedCharges": [
+      { "upTo": 100, "amount": 275, "verified": false },
+      { "upTo": 200, "amount": 300, "verified": false },
+      { "upTo": 300, "amount": 350, "verified": false },
+      { "upTo": null, "amount": 350, "verified": false, "placeholder": true }
+    ]
+  }
+}
