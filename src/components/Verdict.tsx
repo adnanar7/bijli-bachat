@@ -30,7 +30,7 @@ export function VerdictBadge({ verdict, size = "lg", projected = false }: { verd
           {t(`verdict.${verdict}`)}
           {projected && <span className="ms-2 text-xs font-medium opacity-80">({t("common.projection")})</span>}
         </span>
-        <span className="text-sm">{t(`verdict.${verdict}.sub`)}</span>
+        <span className="text-sm">{t(projected ? `verdict.${verdict}.proj` : `verdict.${verdict}.sub`)}</span>
       </div>
     </div>
   );
