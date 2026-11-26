@@ -29,6 +29,8 @@ export interface ProjectionInput {
   sanctionedLoadKw: number;
   taxRatio: number;
   today: string;
+  /** What-if: units/day added to (or removed from) every rate, e.g. from appliance sliders. */
+  rateAdjustPerDay?: number;
 }
 
 export type ProjectionError =
@@ -129,6 +131,7 @@ export function project(input: ProjectionInput, cfg: TariffConfig = DEFAULT_CONF
   const alreadyCrossed = unitsSoFar > limit;
   if (alreadyCrossed) warnings.push("already_crossed");
 
+  const adj = input.rateAdjustPerDay ?? 0;
   let rate: Range | null = null;
   if (daysElapsed <= 0) {
     warnings.push("zero_days");
@@ -148,6 +151,10 @@ export function project(input: ProjectionInput, cfg: TariffConfig = DEFAULT_CONF
       warnings.push("single_reading");
       rate = { low: expected * (1 - SINGLE_READING_SPREAD), expected, high: expected * (1 + SINGLE_READING_SPREAD) };
     }
+  }
+  if (rate && adj !== 0) {
+    const a = (r: number) => Math.max(0, r + adj);
+    rate = { low: a(rate.low), expected: a(rate.expected), high: a(rate.high) };
   }
 
   const proj = (r: number) => unitsSoFar + r * daysRemaining;

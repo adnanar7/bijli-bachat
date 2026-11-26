@@ -46,6 +46,9 @@ every AI-written explanation.
 - Error boundaries receive `{ error, retry }` (not `reset`). `error.error` is `unknown`.
 - `next lint` removed — lint runs via `eslint` directly. Turbopack is the default.
 - Request APIs (`params`, `searchParams`, `headers()`) are async.
+- `cacheComponents` is OFF on purpose (client-only app reads today's date).
+- If `next dev` pages reload in a loop or SSR shows raw i18n keys, the Turbopack
+  dev cache is stale: stop the server, delete `.next/`, restart.
 
 ## Commands
 - `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` · `npm test`
