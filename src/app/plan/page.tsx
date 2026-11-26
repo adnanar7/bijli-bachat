@@ -61,10 +61,10 @@ export default function PlanPage() {
   };
 
   return (
-    <main className="flex flex-col gap-4 py-4">
+    <main className="flex flex-col gap-4 py-4 lg:gap-6 lg:py-8">
       <StepIndicator step={5} />
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold text-brand-800">{t("plan.title")}</h1>
+        <h1 className="text-3xl text-ink lg:text-4xl">{t("plan.title")}</h1>
         {bill.source === "sample" && <Tag tone="warn">{t("common.sampleBadge")}</Tag>}
       </div>
       <p className="text-sm text-muted">
@@ -74,6 +74,7 @@ export default function PlanPage() {
         <Tag tone="brand">{t("common.projection")}</Tag>
       </p>
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
       {/* The plan */}
       <Card className="flex flex-col gap-3">
         {plan.needed <= 0 ? (
@@ -151,7 +152,7 @@ export default function PlanPage() {
           )}
         </div>
         <p className="text-sm text-muted">{t("whatif.desc")}</p>
-        <div className="sticky top-16 z-10 -mx-2 tiles rounded-2xl border border-line bg-card/95 p-2 backdrop-blur" aria-live="polite">
+        <div className="sticky top-16 z-10 lg:top-4 -mx-2 tiles rounded-2xl border border-line bg-card/95 p-2 backdrop-blur" aria-live="polite">
           <div className="rounded-xl bg-paper p-2 text-center">
             <p className="text-xs text-muted">{t("whatif.units")}</p>
             <Num className="text-2xl font-extrabold">{fmtInt(wi.units)}</Num>
@@ -183,6 +184,8 @@ export default function PlanPage() {
           />
         ))}
       </Card>
+
+      </div>
 
       <ApplianceList />
     </main>

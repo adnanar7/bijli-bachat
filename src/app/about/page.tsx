@@ -51,8 +51,8 @@ export default function AboutPage() {
   );
 
   return (
-    <main className="flex flex-col gap-4 py-6">
-      <h1 className="text-2xl font-bold text-brand-800">{t("about.title")}</h1>
+    <main className="flex flex-col gap-4 py-6 lg:max-w-3xl lg:py-8">
+      <h1 className="text-3xl text-ink lg:text-4xl">{t("about.title")}</h1>
       <Card>
         <p className="flex items-start gap-2">
           <IconInfo className="mt-1 shrink-0 text-brand-700" /> {t("about.p1")}

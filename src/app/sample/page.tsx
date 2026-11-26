@@ -37,10 +37,10 @@ export default function SamplePage() {
   }, [hydrated, confirmBill, router]);
 
   return (
-    <main className="flex flex-col gap-4 py-6">
-      <h1 className="text-2xl font-bold text-brand-800">{t("sample.title")}</h1>
+    <main className="flex flex-col gap-4 py-6 lg:max-w-3xl lg:py-8">
+      <h1 className="text-3xl text-ink lg:text-4xl">{t("sample.title")}</h1>
       <p className="text-muted">{t("sample.desc")}</p>
-      <ul className="flex flex-col gap-3">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {SAMPLE_IDS.map((id) => {
           const b = buildSample(id, today);
           const v = verdict(b.unitsConsumed, b.isProtected ? "protected" : "non_protected");

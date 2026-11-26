@@ -25,8 +25,8 @@ export default function HistoryPage() {
   const max = Math.max(250, ...rows.map((h) => h.units));
 
   return (
-    <main className="flex flex-col gap-4 py-6">
-      <h1 className="text-2xl font-bold text-brand-800">{t("history.title")}</h1>
+    <main className="flex flex-col gap-4 py-6 lg:max-w-3xl lg:py-8">
+      <h1 className="text-3xl text-ink lg:text-4xl">{t("history.title")}</h1>
 
       {rows.length === 0 ? (
         <Card>

@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
+import { Archivo_Black, Inter, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Hydrator } from "@/components/Hydrator";
 import { BottomNav } from "@/components/BottomNav";
+import { Sidebar } from "@/components/Sidebar";
 import { Toaster } from "@/components/Toaster";
 import { LANG_STORAGE_KEY } from "@/i18n/translate";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Chunky display face for English headlines (poster style).
+const archivo = Archivo_Black({ subsets: ["latin"], weight: "400", variable: "--font-archivo", display: "swap" });
 const nastaliq = Noto_Nastaliq_Urdu({
   subsets: ["arabic"],
   weight: ["400", "700"],
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#14553a",
+  themeColor: "#1e45fb",
   viewportFit: "cover",
 };
 
@@ -51,15 +54,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="ur"
       dir="rtl"
       suppressHydrationWarning
-      className={`${inter.variable} ${nastaliq.variable} ${naskh.variable}`}
+      className={`${inter.variable} ${archivo.variable} ${nastaliq.variable} ${naskh.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: langScript }} />
       </head>
       <body className="antialiased">
         <Hydrator />
-        <Header />
-        <div className="mx-auto max-w-md px-4 pb-24">{children}</div>
+        <div className="lg:flex">
+          <Sidebar />
+          <div className="min-w-0 flex-1">
+            <Header />
+            <div className="mx-auto w-full max-w-md px-4 pb-28 sm:max-w-2xl lg:max-w-6xl lg:px-10 lg:pb-12">{children}</div>
+          </div>
+        </div>
         <BottomNav />
         <Toaster />
       </body>

@@ -22,7 +22,7 @@ export function NeedBill({ title, body }: { title?: string; body?: string }) {
   const { t } = useT();
   return (
     <main className="flex flex-col gap-4 py-8">
-      <h1 className="text-2xl font-bold text-brand-800">{title ?? t("bill.empty")}</h1>
+      <h1 className="text-3xl text-ink lg:text-4xl">{title ?? t("bill.empty")}</h1>
       <p className="text-muted">{body ?? t("bill.emptyBody")}</p>
       <LinkButton href="/scan">
         <IconCamera /> {t("landing.scan")}

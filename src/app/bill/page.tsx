@@ -36,15 +36,17 @@ export default function BillPage() {
   const isSample = bill.source === "sample";
 
   return (
-    <main className="flex flex-col gap-4 py-4">
+    <main className="flex flex-col gap-4 py-4 lg:gap-6 lg:py-8">
       <StepIndicator step={3} />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-brand-800">
+        <h1 className="text-3xl text-ink lg:text-4xl">
           {bill.billingMonth ? t("bill.monthOf", { month: bill.billingMonth }) : t("bill.title")}
         </h1>
         {isSample && <Tag tone="warn">{t("common.sampleBadge")}</Tag>}
       </div>
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4 lg:gap-6">
       <Card className="flex flex-col items-center gap-3">
         <Gauge value={a.units} label={t("bill.gaugeLabel", { units: fmtInt(a.units) })} />
         <div className="-mt-2 flex flex-col items-center">
@@ -72,6 +74,8 @@ export default function BillPage() {
       </Card>
 
       <CliffCard a={a} />
+      </div>
+      <div className="flex flex-col gap-4 lg:gap-6">
       <Explanation input={explainInputFrom(a, lang)} offline={isSample} />
       <Breakdown a={a} bill={bill} />
 
@@ -87,6 +91,8 @@ export default function BillPage() {
       <LinkButton href="/history" variant="ghost">
         <IconHistory size={18} /> {t("history.link")}
       </LinkButton>
+      </div>
+      </div>
 
       <StickyAction>
         <LinkButton href="/tracker">

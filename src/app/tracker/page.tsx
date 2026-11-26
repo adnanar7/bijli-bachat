@@ -30,10 +30,10 @@ export default function TrackerPage() {
   if (!bill) return <NeedBill />;
 
   return (
-    <main className="flex flex-col gap-4 py-4">
+    <main className="flex flex-col gap-4 py-4 lg:gap-6 lg:py-8">
       <StepIndicator step={4} />
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold text-brand-800">{t("tracker.title")}</h1>
+        <h1 className="text-3xl text-ink lg:text-4xl">{t("tracker.title")}</h1>
         <Tag tone="brand">{t("common.projection")}</Tag>
         {bill.source === "sample" && <Tag tone="warn">{t("common.sampleBadge")}</Tag>}
       </div>
@@ -43,16 +43,22 @@ export default function TrackerPage() {
         <TrackerSetup billId={bill.id} />
       ) : (
         <>
-          <Results tracker={tracker} />
-          <MeterReadingInput
-            tracker={tracker}
-            onAdd={(r) => {
-              addReading(r);
-              toast(t("tracker.added"), "success");
-            }}
-          />
-          <ReadingsList tracker={tracker} />
-          <CycleSettings tracker={tracker} />
+          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-6">
+            <div className="flex flex-col gap-4 lg:gap-6">
+              <Results tracker={tracker} />
+            </div>
+            <div className="flex flex-col gap-4 lg:gap-6">
+              <MeterReadingInput
+                tracker={tracker}
+                onAdd={(r) => {
+                  addReading(r);
+                  toast(t("tracker.added"), "success");
+                }}
+              />
+              <ReadingsList tracker={tracker} />
+              <CycleSettings tracker={tracker} />
+            </div>
+          </div>
           <StickyAction>
             <LinkButton href="/plan">
               <IconList /> {t("tracker.toPlan")}

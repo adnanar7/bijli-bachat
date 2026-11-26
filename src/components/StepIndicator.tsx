@@ -13,7 +13,7 @@ export function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }) {
   const flowDone = useAppStore((s) => s.flowDone);
   if (!hydrated || flowDone) return null;
   return (
-    <nav aria-label={t("steps.label", { n: step, total: STEPS.length })} className="pt-4">
+    <nav aria-label={t("steps.label", { n: step, total: STEPS.length })} className="pt-4 lg:col-span-full">
       <ol className="flex items-center gap-1.5">
         {STEPS.map((k, i) => {
           const n = i + 1;

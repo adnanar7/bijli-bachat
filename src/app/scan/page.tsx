@@ -64,9 +64,9 @@ export default function ScanPage() {
   };
 
   return (
-    <main className="flex flex-col gap-4 py-4">
+    <main className="flex flex-col gap-4 py-4 lg:max-w-3xl lg:py-8">
       <StepIndicator step={1} />
-      <h1 className="text-2xl font-bold text-brand-800">{t("scan.title")}</h1>
+      <h1 className="text-3xl text-ink lg:text-4xl">{t("scan.title")}</h1>
 
       {phase.kind === "working" ? (
         <Card className="flex flex-col gap-4" >

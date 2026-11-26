@@ -22,9 +22,9 @@ export default function ConfirmPage() {
 
   const manual = !draft.extracted && !draft.editing;
   return (
-    <main className="flex flex-col gap-4 py-4">
+    <main className="flex flex-col gap-4 py-4 lg:max-w-3xl lg:py-8">
       <StepIndicator step={2} />
-      <h1 className="text-2xl font-bold text-brand-800">{manual ? t("confirm.manualTitle") : t("confirm.title")}</h1>
+      <h1 className="text-3xl text-ink lg:text-4xl">{manual ? t("confirm.manualTitle") : t("confirm.title")}</h1>
       {draft.editing?.source === "sample" && <Tag tone="warn">{t("common.sampleBadge")}</Tag>}
       <p className="text-muted">{manual ? t("confirm.manualDesc") : t("confirm.desc")}</p>
       <BillForm

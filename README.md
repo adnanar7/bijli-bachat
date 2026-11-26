@@ -1,7 +1,7 @@
 # BijliBachat AI — بجلی بچت
 
 **Stop crossing 200 units before the bill arrives.**
-A mobile-first, Urdu-first (English toggle) web app for Pakistani households on the
+A responsive, Urdu-first (English toggle) web app (phone, tablet and desktop) for Pakistani households on the
 *protected* electricity category.
 
 ## The problem
@@ -16,13 +16,25 @@ explain last month's bill after the damage is done. BijliBachat helps people **s
 
 | Screen | What the user gets |
 |---|---|
-| **Landing** | One-line value prop, three entry points (scan, sample, manual), privacy note |
+| **Home (dashboard)** | Value prop and three entry points (scan, sample, manual). Plain-language "How the app works" in 4 steps, "Why 200 units matter" with a live engine example (200 vs 201 units), 8 feature cards, FAQ, and a status card for returning users |
 | **Scan** | Bill photo (camera or gallery), compressed on the device, read by Gemini. "Enter manually instead" is always visible |
 | **Confirm** | Every extracted field can be edited. Low-confidence fields are highlighted; code-based sanity checks appear in a banner |
 | **Bill** | Gauge from 0 to 250 with 180 and 200 markers; verdict badge (color + icon + text); cliff cost for this month and for 6 months; per-line breakdown checked against the printed bill; plain-language explanation with read-aloud |
 | **Tracker** | Mid-month meter reading, typed or from a photo. Shows units left, a daily budget to stay under 195, the projected range, the likely crossing date, and the projected bill |
 | **Plan** | Appliance estimates calibrated to the bill, live what-if sliders, and a ranked plan ("Run the motor 30 minutes less per day: about 6.8 units, Rs 264 saved") |
 | **History / About** | Units-per-bill chart against the 200 line; privacy, limits, and the unverified rate table |
+
+## Design and layout
+
+- **Palette:** electric blue `#1E45FB` (primary, sidebar, buttons) and lime `#CDF22B` (highlights, hero, active nav).
+  Contrast: blue on white 6.3:1, blue on lime 4.9:1, ink on lime ~15:1. Lime is never used as text on white.
+  Status colors (green / amber / red / purple) are reserved for verdicts and always paired with an icon and text.
+- **Type:** Archivo Black for English headlines (poster style), Noto Nastaliq Urdu for Urdu, Inter for body text and all numerals.
+- **Responsive:** phones get a top header and a 4-item bottom nav (Home, Bill, Tracker, Plan).
+  On desktop (≥ 1024 px) a blue sidebar holds navigation, the language switch and the privacy note, and the
+  Bill, Tracker and Plan screens use two columns. The sidebar sits on the start edge, so it moves to the right in Urdu.
+- **Accessibility:** 48 px touch targets, visible focus, labels on every input, reduced-motion respected,
+  and reflow with no horizontal overflow at 200 % text size (checked on every main screen).
 
 ## The core principle
 
@@ -211,6 +223,11 @@ Decisions made where the brief was ambiguous:
 20. **Gemini model default** is `gemini-3.8-flash`, the newest stable Flash model at build
     time. Google's release notes (Sept 2026) say access to the 2.5 models is being limited to
     existing users, so it is not the default. Override it with `GEMINI_MODEL`.
+21. **Navigation:** the brief asked for 3 bottom-nav items. A 4th, **Home** (the dashboard), was added so the
+    "how it works" explainer is always one tap away. History and About live in the desktop sidebar and are linked
+    from the Bill screen and the header.
+22. **Dashboard example** ("200 vs 201 units") uses a 1 kW load and no taxes, computed live by the engine and
+    labeled approximate.
 
 ## Privacy
 
@@ -235,7 +252,7 @@ Decisions made where the brief was ambiguous:
 | **recharts** | ^3.11.1 | History line chart |
 | **Vitest** | ^5.1.2 | Unit tests |
 | **ESLint** + `eslint-config-next` | ^9 / 16.4.6 | Linting |
-| **Google Fonts** via `next/font`: Noto Nastaliq Urdu, Noto Naskh Arabic, Inter | — | Urdu text (Nastaliq default, Naskh one-line switch in `globals.css`), English text and all numerals |
+| **Google Fonts** via `next/font`: Noto Nastaliq Urdu, Noto Naskh Arabic, Inter, Archivo Black | — | Urdu text (Nastaliq default, Naskh one-line switch in `globals.css`), English body text and all numerals, English display headlines |
 | Browser APIs: Canvas, `createImageBitmap`, Web Speech `speechSynthesis`, localStorage | — | Image compression, read-aloud, persistence |
 | **Claude Code** (Anthropic), an AI coding assistant | — | Wrote and tested this codebase with the developer |
 
