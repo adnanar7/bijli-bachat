@@ -74,5 +74,5 @@ export function Tag({ children, tone = "muted" }: { children: ReactNode; tone?: 
 
 /** Western-digit number, isolated so it reads correctly inside RTL text. */
 export function Num({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <bdi className={`num ${className}`}>{children}</bdi>;
+  return <bdi className={`num whitespace-nowrap ${className}`}>{children}</bdi>;
 }

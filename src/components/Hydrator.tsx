@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { dirOf, useLangStore } from "@/i18n";
+import { useAppStore } from "@/lib/store";
 
 const useHydratedStore = create<{ hydrated: boolean }>(() => ({ hydrated: false }));
 
@@ -18,6 +19,7 @@ export function Hydrator() {
     let cancelled = false;
     (async () => {
       await useLangStore.persist.rehydrate();
+      await useAppStore.persist.rehydrate();
       // Optional ?lang=en|ur override (shareable links, demos).
       const q = new URLSearchParams(window.location.search).get("lang");
       if (q === "en" || q === "ur") useLangStore.getState().setLang(q);

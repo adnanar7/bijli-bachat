@@ -3,7 +3,9 @@ import { Inter, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Hydrator } from "@/components/Hydrator";
-import { LANG_STORAGE_KEY } from "@/i18n";
+import { BottomNav } from "@/components/BottomNav";
+import { Toaster } from "@/components/Toaster";
+import { LANG_STORAGE_KEY } from "@/i18n/translate";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const nastaliq = Noto_Nastaliq_Urdu({
@@ -53,7 +55,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased">
         <Hydrator />
         <Header />
-        <div className="mx-auto max-w-md px-4">{children}</div>
+        <div className="mx-auto max-w-md px-4 pb-24">{children}</div>
+        <BottomNav />
+        <Toaster />
       </body>
     </html>
   );

@@ -2,13 +2,10 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { ur, type DictKey } from "./ur";
-import { en } from "./en";
+import { LANG_STORAGE_KEY, translate, type Lang, type TVars, type DictKey } from "./translate";
 
-export type Lang = "ur" | "en";
-export const LANG_STORAGE_KEY = "bb-lang";
-
-const dicts = { ur, en } as const;
+export { translate, dirOf, LANG_STORAGE_KEY } from "./translate";
+export type { Lang, TVars, DictKey } from "./translate";
 
 interface LangState {
   lang: Lang;
@@ -33,27 +30,9 @@ export const useLangStore = create<LangState>()(
   ),
 );
 
-export type TVars = Record<string, string | number>;
-
-export function translate(lang: Lang, key: DictKey, vars?: TVars): string {
-  let s: string = dicts[lang][key] ?? dicts.en[key] ?? key;
-  if (vars) {
-    for (const [k, v] of Object.entries(vars)) {
-      s = s.replaceAll(`{${k}}`, String(v));
-    }
-  }
-  return s;
-}
-
 /** Translation hook. `t(key, vars)` returns the string in the current language. */
 export function useT() {
   const lang = useLangStore((s) => s.lang);
   const t = (key: DictKey, vars?: TVars) => translate(lang, key, vars);
   return { t, lang };
 }
-
-export function dirOf(lang: Lang): "rtl" | "ltr" {
-  return lang === "ur" ? "rtl" : "ltr";
-}
-
-export type { DictKey };
