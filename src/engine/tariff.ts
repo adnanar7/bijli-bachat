@@ -28,7 +28,10 @@ export interface CategoryTariff {
 }
 export interface TariffConfig {
   effectiveFrom: string;
+  /** Protected households. */
   slabMode: SlabMode;
+  /** Non-protected households (and protected ones that crossed the limit). */
+  nonProtectedSlabMode: SlabMode;
   fixedChargeBasis: FixedBasis;
   protectedLimit: number;
   lockMonths: number;
@@ -46,6 +49,7 @@ function loadConfig(): TariffConfig {
   return {
     effectiveFrom: raw.effectiveFrom.value,
     slabMode: raw.slabMode.value as SlabMode,
+    nonProtectedSlabMode: raw.nonProtectedSlabMode.value as SlabMode,
     fixedChargeBasis: raw.fixedChargeBasis.value as FixedBasis,
     protectedLimit: raw.protectedLimit.value,
     lockMonths: raw.lockMonths.value,
@@ -93,9 +97,11 @@ export interface EnergyLine {
 export function energyBreakdown(units: number, category: Category, cfg = DEFAULT_CONFIG): EnergyLine[] {
   assertUnits(units);
   if (units === 0) return [];
-  const slabs = tariffFor(effectiveCategory(units, category, cfg), cfg).energySlabs;
+  const eff = effectiveCategory(units, category, cfg);
+  const slabs = tariffFor(eff, cfg).energySlabs;
+  const mode = eff === "protected" ? cfg.slabMode : cfg.nonProtectedSlabMode;
 
-  if (cfg.slabMode === "all_units_at_slab_rate") {
+  if (mode === "all_units_at_slab_rate") {
     const slab = slabs.find((s) => s.to === null || units <= s.to) ?? slabs[slabs.length - 1];
     return [{ from: slab.from, to: slab.to, units, rate: slab.rate, amount: round2(units * slab.rate) }];
   }

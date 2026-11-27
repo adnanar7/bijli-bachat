@@ -1,7 +1,8 @@
 {
-  "$comment": "ALL values unverified. Taken from the project brief (widely reported figures). Confirm against a real bill, then flip verified to true. Entries with placeholder:true are interpolated guesses that MUST be replaced. Taxes/GST/duties/FPA/QTA are NOT modeled.",
+  "$comment": "Values from the project brief. verified:true = matched on a real printed IESCO bill (Oct 2026, 1 kW load); all others still unverified. Confirm against a real bill, then flip verified to true. Entries with placeholder:true are interpolated guesses that MUST be replaced. Taxes/GST/duties/FPA/QTA are NOT modeled.",
   "effectiveFrom": { "value": "2025-07-01", "verified": false },
-  "slabMode": { "value": "incremental", "options": ["incremental", "all_units_at_slab_rate"], "verified": false },
+  "slabMode": { "value": "incremental", "options": ["incremental", "all_units_at_slab_rate"], "verified": true, "source": "IESCO bill Oct 2026, protected, 120 units: 100 x 10.54 + 20 x 13.01 = 1314.20" },
+  "nonProtectedSlabMode": { "value": "all_units_at_slab_rate", "options": ["incremental", "all_units_at_slab_rate"], "verified": true, "source": "IESCO bill Oct 2026, non-protected, 254 units: 254 x 33.10 = 8407.40" },
   "fixedChargeBasis": { "value": "per_kw", "options": ["flat_by_bracket", "per_kw"], "verified": false },
   "protectedLimit": { "value": 200, "verified": false },
   "lockMonths": { "value": 6, "verified": false },
@@ -9,19 +10,19 @@
   "safetyLine": { "value": 195, "verified": false },
   "protected": {
     "energySlabs": [
-      { "from": 1, "to": 100, "rate": 10.54, "verified": false },
-      { "from": 101, "to": 200, "rate": 13.01, "verified": false }
+      { "from": 1, "to": 100, "rate": 10.54, "verified": true },
+      { "from": 101, "to": 200, "rate": 13.01, "verified": true }
     ],
     "fixedCharges": [
       { "upTo": 100, "amount": 200, "verified": false },
-      { "upTo": 200, "amount": 300, "verified": false }
+      { "upTo": 200, "amount": 300, "verified": true }
     ]
   },
   "nonProtected": {
     "energySlabs": [
       { "from": 1, "to": 100, "rate": 22.44, "verified": false },
       { "from": 101, "to": 200, "rate": 28.91, "verified": false },
-      { "from": 201, "to": 300, "rate": 33.1, "verified": false },
+      { "from": 201, "to": 300, "rate": 33.1, "verified": true },
       { "from": 301, "to": 400, "rate": 38.0, "verified": false, "placeholder": true },
       { "from": 401, "to": 500, "rate": 40.42, "verified": false, "placeholder": true },
       { "from": 501, "to": 600, "rate": 42.84, "verified": false, "placeholder": true },
@@ -31,7 +32,7 @@
     "fixedCharges": [
       { "upTo": 100, "amount": 275, "verified": false },
       { "upTo": 200, "amount": 300, "verified": false },
-      { "upTo": 300, "amount": 350, "verified": false },
+      { "upTo": 300, "amount": 350, "verified": true },
       { "upTo": null, "amount": 350, "verified": false, "placeholder": true }
     ]
   }

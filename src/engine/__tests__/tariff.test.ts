@@ -82,6 +82,7 @@ const allUnits: Record<Category, Record<number, number>> = {
 describe("config", () => {
   it("has the documented defaults", () => {
     expect(DEFAULT_CONFIG.slabMode).toBe("incremental");
+    expect(DEFAULT_CONFIG.nonProtectedSlabMode).toBe("all_units_at_slab_rate");
     expect(DEFAULT_CONFIG.fixedChargeBasis).toBe("per_kw");
     expect(DEFAULT_CONFIG.protectedLimit).toBe(200);
     expect(DEFAULT_CONFIG.lockMonths).toBe(6);
@@ -91,7 +92,7 @@ describe("config", () => {
 });
 
 describe("computeEnergy — incremental", () => {
-  const cfg = makeConfig({ slabMode: "incremental" });
+  const cfg = makeConfig({ slabMode: "incremental", nonProtectedSlabMode: "incremental" });
   for (const cat of ["protected", "non_protected"] as const) {
     for (const u of BOUNDARIES) {
       it(`${cat} @ ${u} units`, () => {
@@ -107,7 +108,7 @@ describe("computeEnergy — incremental", () => {
 });
 
 describe("computeEnergy — all_units_at_slab_rate", () => {
-  const cfg = makeConfig({ slabMode: "all_units_at_slab_rate" });
+  const cfg = makeConfig({ slabMode: "all_units_at_slab_rate", nonProtectedSlabMode: "all_units_at_slab_rate" });
   for (const cat of ["protected", "non_protected"] as const) {
     for (const u of BOUNDARIES) {
       it(`${cat} @ ${u} units`, () => {
@@ -120,7 +121,7 @@ describe("computeEnergy — all_units_at_slab_rate", () => {
 describe("energy is non-decreasing in units", () => {
   for (const mode of ["incremental", "all_units_at_slab_rate"] as const) {
     it(mode, () => {
-      const cfg = makeConfig({ slabMode: mode });
+      const cfg = makeConfig({ slabMode: mode, nonProtectedSlabMode: mode });
       for (const cat of ["protected", "non_protected"] as const) {
         let prev = -1;
         for (let u = 0; u <= 800; u++) {
@@ -189,7 +190,7 @@ describe("input validation", () => {
 });
 
 describe("computeBill", () => {
-  const cfg = makeConfig({ slabMode: "incremental", fixedChargeBasis: "per_kw" });
+  const cfg = makeConfig({ slabMode: "incremental", nonProtectedSlabMode: "incremental", fixedChargeBasis: "per_kw" });
   it("adds energy + fixed with no taxes when ratio is 0", () => {
     const b = computeBill({ units: 200, category: "protected", sanctionedLoadKw: 1, taxRatio: 0 }, cfg);
     expect(b.energy).toBeCloseTo(2355, 2);
@@ -228,7 +229,7 @@ describe("taxRatioFromBill", () => {
 });
 
 describe("cliffCost", () => {
-  const cfg = makeConfig({ slabMode: "incremental", fixedChargeBasis: "per_kw" });
+  const cfg = makeConfig({ slabMode: "incremental", nonProtectedSlabMode: "incremental", fixedChargeBasis: "per_kw" });
   it("is positive at 201 with hand-checked values", () => {
     const c = cliffCost({ unitsActual: 201, sanctionedLoadKw: 1, taxRatio: 0 }, cfg);
     expect(c.billProtectedAt200).toBeCloseTo(2655, 2);
@@ -240,7 +241,7 @@ describe("cliffCost", () => {
   for (const mode of ["incremental", "all_units_at_slab_rate"] as const) {
     for (const basis of ["flat_by_bracket", "per_kw"] as const) {
       it(`is monotonic non-decreasing in units (${mode}, ${basis})`, () => {
-        const c2 = makeConfig({ slabMode: mode, fixedChargeBasis: basis });
+        const c2 = makeConfig({ slabMode: mode, nonProtectedSlabMode: mode, fixedChargeBasis: basis });
         let prev = -Infinity;
         for (let u = 201; u <= 800; u++) {
           const c = cliffCost({ unitsActual: u, sanctionedLoadKw: 2, taxRatio: 0.2 }, c2);

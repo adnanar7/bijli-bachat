@@ -87,21 +87,25 @@ src/
 ## Tariff sources and the unverified list
 
 All values live in [`src/engine/tariff.config.json`](src/engine/tariff.config.json). They come
-from the project brief, which uses widely reported figures. **Every value is
-`verified: false`** until it is checked against a real bill. The About screen shows the
-same table.
+from the project brief, which uses widely reported figures. A value is `verified: true` only
+after it matched a real printed bill (two IESCO bills, bill month Oct 2026, 1 kW load: one
+protected at 120 units, one non-protected at 254 units). The About screen shows the same table.
 
 | Item | Value used | Status |
 |---|---|---|
 | Effective from | 2025-07-01 | unverified (date assumed) |
-| Protected energy | 1–100 @ Rs 10.54 · 101–200 @ Rs 13.01 | unverified |
-| Non-protected energy | 1–100 @ 22.44 · 101–200 @ 28.91 · 201–300 @ 33.10 · 701+ @ 47.69 | unverified |
+| Protected energy | 1–100 @ Rs 10.54 · 101–200 @ Rs 13.01 | **verified** (120 units: 1,314.20) |
+| Non-protected energy | 201–300 @ 33.10 | **verified** (254 units: 8,407.40) |
+| Non-protected energy | 1–100 @ 22.44 · 101–200 @ 28.91 · 701+ @ 47.69 | unverified |
 | Non-protected 301–400 / 401–500 / 501–600 / 601–700 | 38.00 / 40.42 / 42.84 / 45.27 | **placeholders** (interpolated between 38 and 47.69) |
-| Protected fixed | Rs 200 (≤100 units) · Rs 300 (≤200 units) | unverified |
-| Non-protected fixed | Rs 275 / 300 / 350 (≤100 / ≤200 / ≤300) | unverified |
+| Protected fixed | Rs 300 (≤200 units) | **verified** |
+| Protected fixed | Rs 200 (≤100 units) | unverified |
+| Non-protected fixed | Rs 350 (≤300 units) | **verified** |
+| Non-protected fixed | Rs 275 / 300 (≤100 / ≤200) | unverified |
 | Non-protected fixed above 300 | Rs 350 | **placeholder** |
-| `fixedChargeBasis` | `per_kw` (× sanctioned load) — switchable to `flat_by_bracket` | unverified (reports conflict) |
-| `slabMode` | `incremental` — switchable to `all_units_at_slab_rate` | unverified |
+| `fixedChargeBasis` | `per_kw` (× sanctioned load) — switchable to `flat_by_bracket` | unverified (bills print "300 X 1", but both had a 1 kW load) |
+| `slabMode` (protected) | `incremental` | **verified** ("10.54 X 100", "13.01 X 20") |
+| `nonProtectedSlabMode` | `all_units_at_slab_rate`: every unit at the rate of the slab the total falls in | **verified** ("33.10 X 254"). This makes the 200→201 cliff much larger than step slabs would. |
 | `protectedLimit` / `lockMonths` / `warnAt` / `safetyLine` | 200 / 6 / 180 / 195 | unverified |
 
 Taxes are **not modeled**: GST, electricity duty, FC surcharge, FPA, QTA and TV fee. On a real
@@ -109,9 +113,10 @@ bill they are shown as pass-through lines. For hypothetical bills (projections, 
 cliffs) they are estimated as `taxRatio = (total − energy − fixed) / (energy + fixed)` from
 the user's own bill, and every such number is labeled *approximate*.
 
-**Real-bill check:** [`realBills.fixtures.ts`](src/engine/__tests__/realBills.fixtures.ts) has
-three empty fixtures. Its test is skipped until they are filled from real bills. No values
-are fabricated.
+**Real-bill check:** [`realBills.fixtures.ts`](src/engine/__tests__/realBills.fixtures.ts) holds the
+energy and fixed charges from the two real bills (numbers only, no names or IDs). The engine
+matches both to the rupee. Not modeled but seen on these bills: FPA (~Rs 1.59/unit), QTA
+(~Rs 0.52/unit), FC surcharge, 1.5 % electricity duty, 18 % GST.
 
 ## Limitations
 
@@ -123,7 +128,7 @@ are fabricated.
 - **Taxes are approximate** for anything that isn't the printed bill.
 - **Photo reading can be wrong.** Bill and meter OCR always go through an editable
   confirm step with sanity checks, and low-confidence values are highlighted.
-- Rates are unverified (see above). When the engine and the printed bill disagree, the
+- Rates not marked verified above are still unverified. When the engine and the printed bill disagree, the
   bill screen says so, and the printed bill is what the user pays.
 - Rate limiting is in-memory, so it is best-effort per serverless instance.
 - No service worker. The PWA can be added to the home screen, but pages that haven't

@@ -4,7 +4,7 @@ import { isFilled, realBills } from "./realBills.fixtures";
 
 const allFilled = realBills.length > 0 && realBills.every(isFilled);
 
-// Skipped until the owner fills realBills.fixtures.ts from real bills.
+// Skipped if any fixture is incomplete.
 describe.skipIf(!allFilled)("engine vs real printed bills", () => {
   for (const f of realBills) {
     it(`${f.label}: energy and fixed match within Rs 5`, () => {

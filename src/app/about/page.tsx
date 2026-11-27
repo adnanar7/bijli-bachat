@@ -11,14 +11,15 @@ import { toast } from "@/components/Toaster";
 import { AccountCard } from "@/components/AccountCard";
 import { signOutCloud } from "@/lib/cloud";
 
-type RawSlab = { from: number; to: number | null; rate: number; placeholder?: boolean };
-type RawFixed = { upTo: number | null; amount: number; placeholder?: boolean };
+type RawSlab = { from: number; to: number | null; rate: number; verified: boolean; placeholder?: boolean };
+type RawFixed = { upTo: number | null; amount: number; verified: boolean; placeholder?: boolean };
 
 export default function AboutPage() {
   const { t, lang } = useT();
   const router = useRouter();
   const resetAll = useAppStore((s) => s.resetAll);
 
+  const mode = (m: string) => (m === "incremental" ? t("about.slabModeIncremental") : t("about.slabModeAll"));
   const slabs = (title: string, list: RawSlab[]) => (
     <div>
       <h3 className="font-semibold">{title}</h3>
@@ -28,6 +29,7 @@ export default function AboutPage() {
             <span>
               {s.to === null ? t("about.slabOpen", { from: s.from - 1 }) : t("about.slab", { from: s.from, to: s.to })}{" "}
               {s.placeholder && <Tag tone="warn">{t("about.placeholder")}</Tag>}
+              {s.verified && <Tag tone="brand">{t("about.checked")}</Tag>}
             </span>
             <Num>Rs {s.rate.toFixed(2)}</Num>
           </li>
@@ -44,6 +46,7 @@ export default function AboutPage() {
             <span>
               {f.upTo === null ? t("about.slabOpen", { from: list[i - 1]?.upTo ?? 0 }) : t("about.upTo", { to: f.upTo })}{" "}
               {f.placeholder && <Tag tone="warn">{t("about.placeholder")}</Tag>}
+              {f.verified && <Tag tone="brand">{t("about.checked")}</Tag>}
             </span>
             <Num>Rs {f.amount}</Num>
           </li>
@@ -85,7 +88,7 @@ export default function AboutPage() {
           <h2 className="text-lg font-bold text-brand-800">{t("about.ratesTitle")}</h2>
           <p className="text-sm text-muted">{t("about.effective", { date: fmtDate(raw.effectiveFrom.value, lang) })}</p>
           <p className="text-sm text-muted">
-            {raw.slabMode.value === "incremental" ? t("about.slabModeIncremental") : t("about.slabModeAll")} ·{" "}
+            {t("history.protected")}: {mode(raw.slabMode.value)} · {t("history.nonProtected")}: {mode(raw.nonProtectedSlabMode.value)} ·{" "}
             {t("about.fixedTitle")}: {raw.fixedChargeBasis.value === "per_kw" ? t("about.perKw") : t("about.flat")}
           </p>
         </div>
