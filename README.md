@@ -268,7 +268,7 @@ Decisions made where the brief was ambiguous:
     remembered in localStorage (`bb-welcomed`). The check runs in the browser after the saved data loads, so an
     app page can show for a moment before the redirect; there is no server session to check earlier.
 25. **Meter-reading reminder.** The tracker offers a repeating calendar event (every 3 days, 8 pm, until the
-    expected reading date) as an `.ics` file or a Google Calendar link. It lives in the user's own calendar;
+    expected reading date) as a Google Calendar link. It lives in the user's own calendar;
     the app stores nothing and needs no push server. The Google link sends only the reminder text and dates
     to Google, and only when the user taps it.
 26. **Protected status from the bill's history table.** A bill is treated as protected when each of the 6 months

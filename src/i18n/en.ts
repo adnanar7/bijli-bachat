@@ -65,7 +65,7 @@ export const en: Dict = {
   "dash.f12.t": "Checked on real bills",
   "dash.f12.b": "Our calculator matches real IESCO bills to the rupee.",
   "dash.rem.title": "Never forget to read your meter",
-  "dash.rem.body": "People cross 200 because they check the meter too late. Get a reminder every 3 days until your next bill reading, in your phone's own calendar. No sign-up needed.",
+  "dash.rem.body": "People cross 200 because they check the meter too late. Get a reminder every 3 days until your next bill reading, in your Google Calendar. No sign-up needed.",
   "dash.rem.cta": "Set up reminders",
   "dash.f8.t": "Honest numbers",
   "dash.f8.b": "AI only reads and writes. Every rupee comes from a tested calculator.",
@@ -247,8 +247,7 @@ export const en: Dict = {
   "sanity.units_unusual": "The units look unusually high.",
 
   "reminder.title": "Remind me to read the meter",
-  "reminder.desc": "Every {days} days at 8 pm until {date}. It goes into your phone's own calendar.",
-  "reminder.ics": "Add to calendar",
+  "reminder.desc": "Every {days} days at 8 pm until {date}, in your Google Calendar.",
   "reminder.google": "Add to Google Calendar",
   "reminder.eventTitle": "Read your electricity meter (BijliBachat)",
   "reminder.eventBody": "Type the big kWh number into the BijliBachat tracker so you stay under 200 units.",
