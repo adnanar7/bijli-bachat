@@ -59,7 +59,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: langScript }} />
       </head>
-      <body className="antialiased">
+      {/* Browser extensions (e.g. ColorZilla) add attributes to <body> before React loads. */}
+      <body className="antialiased" suppressHydrationWarning>
         <Hydrator />
         <div className="lg:flex">
           <Sidebar />
