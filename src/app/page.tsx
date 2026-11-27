@@ -5,6 +5,7 @@ import { useT, type DictKey } from "@/i18n";
 import { LinkButton, Num, Tag } from "@/components/ui";
 import {
   IconAlert,
+  IconCalendar,
   IconCamera,
   IconCheck,
   IconDoc,
@@ -21,7 +22,9 @@ import { VerdictBadge } from "@/components/Verdict";
 import { Money } from "@/components/BillParts";
 import { analyzeBill } from "@/lib/billModel";
 import { computeBill, DEFAULT_CONFIG } from "@/engine/tariff";
-import { fmtInt } from "@/lib/format";
+import { fmtInt, todayISO } from "@/lib/format";
+import { reminderWindow } from "@/lib/reminder";
+import { ReminderCard } from "@/components/tracker/ReminderCard";
 
 const HOW = [
   { t: "dash.how1.t", b: "dash.how1.b", Icon: IconCamera },
@@ -53,6 +56,8 @@ export default function Dashboard() {
   const { t } = useT();
   const hydrated = useHydrated();
   const bill = useAppStore((s) => s.bill);
+  const tracker = useAppStore((s) => s.tracker);
+  const canRemind = hydrated && tracker != null && reminderWindow(todayISO(), tracker.nextDate) != null;
   const analysis = useMemo(() => (bill ? analyzeBill(bill) : null), [bill]);
 
   // "Why 200 matters" example — computed by the engine, never hard-coded.
@@ -151,6 +156,27 @@ export default function Dashboard() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* METER-READING REMINDER */}
+      <section
+        aria-labelledby="rem-h"
+        className="grid gap-5 rounded-[2rem] border border-line bg-card p-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:p-10"
+      >
+        <div className="flex flex-col gap-3">
+          <span className="grid size-12 place-items-center rounded-2xl bg-lime text-brand-700">
+            <IconCalendar size={26} />
+          </span>
+          <h2 id="rem-h" className="display text-3xl text-ink lg:text-4xl">{t("dash.rem.title")}</h2>
+          <p className="text-muted lg:text-lg">{t("dash.rem.body")}</p>
+        </div>
+        {canRemind ? (
+          <ReminderCard tracker={tracker!} />
+        ) : (
+          <LinkButton href={hydrated && bill ? "/tracker" : "/sample"} className="lg:w-auto">
+            <IconCalendar /> {t("dash.rem.cta")}
+          </LinkButton>
+        )}
       </section>
 
       {/* WHY 200 MATTERS */}
