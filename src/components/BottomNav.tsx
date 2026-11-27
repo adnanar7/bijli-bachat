@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/i18n";
-import { MAIN_NAV, isActive } from "./nav";
+import { AUTH_PATHS, MAIN_NAV, isActive } from "./nav";
 
 /** Phone / tablet navigation. Hidden on desktop, where the sidebar takes over. */
 export function BottomNav() {
   const { t } = useT();
   const path = usePathname();
-  if (path === "/welcome") return null;
+  if (AUTH_PATHS.includes(path)) return null;
   return (
     <nav
       aria-label={t("nav.main")}

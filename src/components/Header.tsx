@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AUTH_PATHS } from "./nav";
 import { useLangStore, useT } from "@/i18n";
 import { IconBolt, IconGlobe, IconInfo } from "./icons";
 import { AccountLink } from "./AccountLink";
@@ -9,6 +11,8 @@ import { AccountLink } from "./AccountLink";
 export function Header() {
   const { t, lang } = useT();
   const toggle = useLangStore((s) => s.toggle);
+  const path = usePathname();
+  if (AUTH_PATHS.includes(path)) return null;
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur lg:hidden">
       <div className="mx-auto flex min-h-16 max-w-2xl flex-wrap items-center justify-between gap-x-2 px-4 py-1">

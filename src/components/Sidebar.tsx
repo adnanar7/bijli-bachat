@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLangStore, useT } from "@/i18n";
-import { EXTRA_NAV, MAIN_NAV, isActive } from "./nav";
+import { AUTH_PATHS, EXTRA_NAV, MAIN_NAV, isActive } from "./nav";
 import { IconBolt, IconGlobe, IconShield } from "./icons";
 import { AccountLink } from "./AccountLink";
 
@@ -31,6 +31,7 @@ export function Sidebar() {
     );
   };
 
+  if (AUTH_PATHS.includes(path)) return null;
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-6 bg-brand-700 p-5 text-white lg:flex">
       <Link href="/" className="flex items-center gap-3">

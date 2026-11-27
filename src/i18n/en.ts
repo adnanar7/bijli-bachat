@@ -400,6 +400,7 @@ export const en: Dict = {
   "auth.haveAccount": "Already have an account?",
   "auth.signinLink": "Sign in",
   "auth.optional": "You don't need an account. The app works fully without one; signing in only adds cloud backup.",
+  "welcome.title": "Get started",
   "welcome.guest": "Continue without an account",
   "auth.unavailable": "Sign-in is not set up on this server. The app still works fully on this device.",
   "auth.manage": "Manage account",

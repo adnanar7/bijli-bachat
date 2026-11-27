@@ -14,6 +14,9 @@ export const EXTRA_NAV = [
   { href: "/about", key: "nav.about", Icon: IconInfo },
 ] as const;
 
+/** Sign-in screens: full-page, without the app's navigation. */
+export const AUTH_PATHS = ["/welcome", "/login", "/signup"];
+
 export function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path.startsWith(href);
 }
