@@ -11,6 +11,7 @@ import { Gauge } from "@/components/Gauge";
 import { VerdictBadge } from "@/components/Verdict";
 import { Breakdown, CliffCard, Money } from "@/components/BillParts";
 import { Explanation } from "@/components/Explanation";
+import { ProtectionCard } from "@/components/ProtectionCard";
 import { NeedBill, PageSkeleton } from "@/components/PageStates";
 import { StepIndicator } from "@/components/StepIndicator";
 import { Button, Card, LinkButton, Num, StickyAction, Tag } from "@/components/ui";
@@ -74,6 +75,7 @@ export default function BillPage() {
       </Card>
 
       <CliffCard a={a} />
+      <ProtectionCard bill={bill} />
       </div>
       <div className="flex flex-col gap-4 lg:gap-6">
       <Explanation input={explainInputFrom(a, lang)} offline={isSample} />

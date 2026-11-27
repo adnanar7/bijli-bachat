@@ -6,6 +6,7 @@ import type { ConfirmedBill, ExtractedBill } from "@/lib/schemas";
 import { ConfirmedBillSchema } from "@/lib/schemas";
 import { categoryFromText, checkBill, hasBlocking, type SanityIssue } from "@/engine/sanity";
 import { isISODate, parseDateLoose } from "@/engine/dates";
+import { protectedFromHistory, sortUsage, type UsageMonth } from "@/engine/protection";
 import { fmtInt, todayISO, uid } from "@/lib/format";
 import { Button, Card, StickyAction } from "./ui";
 import { IconAlert, IconCheck, IconPlus, IconTrash, IconX } from "./icons";
@@ -29,6 +30,8 @@ interface FormState {
   text: Record<TextKey, string>;
   isProtected: boolean | null;
   taxes: Array<{ key: string; label: string; amount: string }>;
+  /** Past months from the bill's history table (read-only here), oldest first. */
+  usage: UsageMonth[];
 }
 
 const NUM_KEYS: NumKey[] = ["unitsConsumed", "sanctionedLoadKw", "previousReading", "currentReading", "energyCharge", "fixedCharge", "totalAmount"];
@@ -64,6 +67,7 @@ function initialState(extracted: ExtractedBill | null, editing: ConfirmedBill | 
       text: { disco: editing.disco ?? "", billingMonth: editing.billingMonth ?? "", tariffCategory: editing.tariffCategory ?? "" },
       isProtected: editing.isProtected,
       taxes: editing.taxes.map((x) => ({ key: uid(), label: x.label, amount: str(x.amount) })),
+      usage: editing.usageHistory,
     };
   }
   const e = extracted;
@@ -72,9 +76,15 @@ function initialState(extracted: ExtractedBill | null, editing: ConfirmedBill | 
   const date = Object.fromEntries(DATE_KEYS.map((k) => [k, parseDateLoose(e?.[k].value ?? null) ?? ""])) as Record<DateKey, string>;
   if (manual && !date.readingDate) date.readingDate = todayISO();
   const text = Object.fromEntries(TEXT_KEYS.map((k) => [k, e?.[k].value ?? ""])) as Record<TextKey, string>;
-  const isProtected = e?.isProtected.value ?? categoryFromText(e?.tariffCategory.value) ?? null;
+  const usage = sortUsage(e?.usageHistory?.value ?? []);
+  // Printed "Protected" wins; else the bill's own last 6 months; else the tariff text.
+  const isProtected =
+    e?.isProtected.value ??
+    protectedFromHistory(usage.map((u) => u.units)) ??
+    categoryFromText(e?.tariffCategory.value) ??
+    null;
   const taxes = (e?.taxesAndSurcharges.value ?? []).map((x) => ({ key: uid(), label: x.label, amount: str(x.amount) }));
-  return { num, date, text, isProtected, taxes };
+  return { num, date, text, isProtected, taxes, usage };
 }
 
 export function BillForm({
@@ -105,13 +115,14 @@ export function BillForm({
   ) as Parameters<typeof checkBill>[0];
 
   const issues = checkBill(values);
+  const fromHistory = protectedFromHistory(f.usage.map((u) => u.units));
   const blocking = hasBlocking(issues);
   const fieldSeverity = (k: string) => {
     const rel = issues.filter((i) => i.fields.includes(k));
     if (rel.some((i) => i.severity === "error")) return triedSubmit ? "error" : null;
     return rel.length ? "warning" : null;
   };
-  const conf = (k: keyof ExtractedBill): number | null => (extracted ? extracted[k].confidence : null);
+  const conf = (k: keyof ExtractedBill): number | null => (extracted?.[k]?.confidence ?? null);
   const lowConf = (k: keyof ExtractedBill) => {
     const c = conf(k);
     return c !== null && c < LOW_CONFIDENCE;
@@ -147,6 +158,7 @@ export function BillForm({
         .map((x) => ({ label: x.label.trim() || t("bill.taxes"), amount: parseNum(x.amount) }))
         .filter((x): x is { label: string; amount: number } => x.amount !== null),
       totalAmount: v.totalAmount as number | null,
+      usageHistory: f.usage,
     };
     const parsed = ConfirmedBillSchema.safeParse(bill);
     if (parsed.success) onConfirm(parsed.data);
@@ -229,7 +241,9 @@ export function BillForm({
             {lowConf("isProtected") && <PleaseCheck />}
           </legend>
           <p id="isProtected-help" className="mb-2 text-xs text-muted">
-            {t("field.isProtected.help")}
+            {fromHistory === null
+              ? t("field.isProtected.help")
+              : t(fromHistory ? "field.isProtected.historyYes" : "field.isProtected.historyNo", { months: f.usage.length })}
           </p>
           <div className="tiles">
             {([true, false] as const).map((v) => (
@@ -252,6 +266,7 @@ export function BillForm({
             ))}
           </div>
         </fieldset>
+        {f.usage.length > 0 && <UsageChips usage={f.usage} />}
         {numField("sanctionedLoadKw", { required: true, help: "field.sanctionedLoadKw.help" })}
         <div className="tiles">
           {numField("previousReading")}
@@ -414,4 +429,24 @@ export function SanityBanner({ issues }: { issues: SanityIssue[] }) {
 function formatData(d?: Record<string, number | string>) {
   if (!d) return undefined;
   return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, typeof v === "number" ? fmtInt(v) : v]));
+}
+
+/** Past months as read from the bill's history table. Months over 200 in red. */
+function UsageChips({ usage }: { usage: UsageMonth[] }) {
+  const { t } = useT();
+  return (
+    <div>
+      <p className="mb-1 text-sm font-semibold">{t("field.usageHistory")}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {usage.map((u, i) => (
+          <li
+            key={`${u.month}-${i}`}
+            className={`rounded-lg px-2 py-1 text-xs ${u.units > 200 ? "bg-danger-bg font-bold text-danger" : "bg-brand-50 text-brand-800"}`}
+          >
+            <bdi>{u.month}</bdi> · <span className="num">{fmtInt(u.units)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

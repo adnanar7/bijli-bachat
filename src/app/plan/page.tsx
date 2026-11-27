@@ -242,6 +242,12 @@ function ApplianceList() {
           <IconInfo size={18} className="mt-1 shrink-0" /> {t("appl.tooHigh")}
         </p>
       )}
+      <UsageBars
+        rows={[
+          ...appliances.map((a) => ({ key: a.id, name: nameOf(a), units: cal.perAppliance[a.id] ?? 0 })),
+          { key: "other", name: t("appl.other"), units: cal.otherLoads },
+        ]}
+      />
       <ul className="flex flex-col divide-y divide-line">
         {appliances.map((a) => (
           <li key={a.id} className="flex flex-col gap-2 py-3">
@@ -322,5 +328,37 @@ function NumInput({ label, value, onCommit }: { label: string; value: number; on
         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
       />
     </div>
+  );
+}
+
+/** "Who uses the most": calibrated units per month, biggest first, as a share of the bill. */
+function UsageBars({ rows }: { rows: { key: string; name: string; units: number }[] }) {
+  const { t } = useT();
+  const shown = rows.filter((r) => r.units >= 0.5).sort((a, b) => b.units - a.units);
+  const total = shown.reduce((s, r) => s + r.units, 0);
+  if (total <= 0) return null;
+  return (
+    <section aria-labelledby="usage-bars-h" className="rounded-2xl bg-paper p-4">
+      <h3 id="usage-bars-h" className="font-bold">{t("appl.whoTitle")}</h3>
+      <ul className="mt-2 flex flex-col gap-2">
+        {shown.map((r, i) => {
+          const pct = Math.round((r.units / total) * 100);
+          return (
+            <li key={r.key} className="flex flex-col gap-1 text-sm">
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold first-letter:uppercase">{r.name}</span>
+                <span className="num text-muted">
+                  {t("appl.perMonth", { units: fmt1(r.units) })} · {pct}%
+                </span>
+              </div>
+              <div className="h-3 overflow-hidden rounded-full bg-line" aria-hidden>
+                <div className={`h-full rounded-full ${i === 0 ? "bg-brand-700" : "bg-brand-200"}`} style={{ width: `${Math.max(pct, 2)}%` }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs text-muted">{t("appl.whoNote")}</p>
+    </section>
   );
 }

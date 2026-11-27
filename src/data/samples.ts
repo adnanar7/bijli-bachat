@@ -18,13 +18,15 @@ interface SampleSpec {
   disco: string;
   prevReading: number;
   categoryText: string;
+  /** Past 12 months, oldest first; consistent with isProtected (last 6 all ≤ 200 ⇔ protected). */
+  past: number[];
 }
 
 const SPECS: SampleSpec[] = [
-  { id: "safe", units: 120, isProtected: true, load: 1, disco: "LESCO", prevReading: 14230, categoryText: "Residential (Protected)" },
-  { id: "warning", units: 192, isProtected: true, load: 1, disco: "IESCO", prevReading: 20511, categoryText: "Residential (Protected)" },
-  { id: "crossed", units: 214, isProtected: false, load: 2, disco: "FESCO", prevReading: 8807, categoryText: "Residential (Non-Protected)" },
-  { id: "lockedout", units: 165, isProtected: false, load: 1, disco: "MEPCO", prevReading: 31102, categoryText: "Residential (Non-Protected)" },
+  { id: "safe", units: 120, isProtected: true, load: 1, disco: "LESCO", prevReading: 14230, categoryText: "Residential (Protected)", past: [95, 102, 118, 140, 165, 170, 150, 130, 110, 105, 115, 125] },
+  { id: "warning", units: 192, isProtected: true, load: 1, disco: "IESCO", prevReading: 20511, categoryText: "Residential (Protected)", past: [150, 160, 172, 185, 195, 198, 188, 176, 170, 182, 190, 186] },
+  { id: "crossed", units: 214, isProtected: false, load: 2, disco: "FESCO", prevReading: 8807, categoryText: "Residential (Non-Protected)", past: [140, 150, 170, 180, 190, 185, 210, 230, 198, 185, 190, 196] },
+  { id: "lockedout", units: 165, isProtected: false, load: 1, disco: "MEPCO", prevReading: 31102, categoryText: "Residential (Non-Protected)", past: [180, 190, 230, 250, 260, 240, 215, 205, 170, 160, 150, 155] },
 ];
 
 export const ILLUSTRATIVE_TAX_RATIO = 0.18;
@@ -58,6 +60,11 @@ export function buildSample(id: SampleId, today: string): ConfirmedBill {
     fixedCharge: fixed,
     taxes: [{ label: "Taxes & surcharges (illustrative)", amount: tax }],
     totalAmount: round2(energy + fixed + tax),
+    usageHistory: s.past.map((units, i) => {
+      const back = s.past.length - i; // months before the bill month
+      const idx = (Number(y) * 12 + Number(m) - 1 - back);
+      return { month: `${MONTHS[idx % 12]} ${String(Math.floor(idx / 12)).slice(2)}`, units };
+    }),
   };
 }
 

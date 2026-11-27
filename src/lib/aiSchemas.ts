@@ -31,6 +31,7 @@ export const BILL_FIELDS_ORDER = [
   "taxesAndSurcharges",
   "totalAmount",
   "dueDate",
+  "usageHistory",
 ] as const;
 
 export const BILL_JSON_SCHEMA = {
@@ -66,6 +67,24 @@ export const BILL_JSON_SCHEMA = {
     },
     totalAmount: f(num, "Total payable within due date in Rs"),
     dueDate: f(str, "Due date as printed"),
+    usageHistory: {
+      type: "object",
+      description:
+        "The past-months table printed on the bill (MONTH and UNITS columns), one row per month, in printed order. " +
+        "Units only, never amounts. Exclude the current bill month. null if no such table.",
+      properties: {
+        value: nul({
+          type: "array",
+          items: {
+            type: "object",
+            properties: { month: { type: "string", description: "Month as printed, e.g. Sep 26" }, units: num },
+            required: ["month", "units"],
+          },
+        }),
+        confidence: conf,
+      },
+      required: ["value", "confidence"],
+    },
   },
   required: [...BILL_FIELDS_ORDER],
   propertyOrdering: [...BILL_FIELDS_ORDER],

@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useT } from "@/i18n";
 import { useAppStore, type HistoryEntry } from "@/lib/store";
 import { useHydrated } from "@/components/Hydrator";
@@ -16,6 +16,7 @@ export default function HistoryPage() {
   const hydrated = useHydrated();
   const history = useAppStore((s) => s.history);
   const removeHistory = useAppStore((s) => s.removeHistory);
+  const bill = useAppStore((s) => s.bill);
 
   if (!hydrated) return <PageSkeleton />;
 
@@ -28,10 +29,27 @@ export default function HistoryPage() {
     <main className="flex flex-col gap-4 py-6 lg:max-w-3xl lg:py-8">
       <h1 className="text-3xl text-ink lg:text-4xl">{t("history.title")}</h1>
 
-      {rows.length === 0 ? (
+      {bill && bill.usageHistory.length > 0 && (
         <Card>
-          <p className="text-muted">{t("history.empty")}</p>
+          <h2 className="text-lg font-bold text-brand-800">{t("history.printedTitle")}</h2>
+          <p className="text-sm text-muted">{t("history.printedSub")}</p>
+          <PrintedChart
+            data={[
+              ...bill.usageHistory.map((u) => ({ name: u.month, units: u.units })),
+              { name: bill.billingMonth ?? t("history.thisBill"), units: bill.unitsConsumed },
+            ]}
+            unitsLabel={t("history.colUnits")}
+            limitLabel={t("history.limit")}
+          />
         </Card>
+      )}
+
+      {rows.length === 0 ? (
+        bill && bill.usageHistory.length > 0 ? null : (
+          <Card>
+            <p className="text-muted">{t("history.empty")}</p>
+          </Card>
+        )
       ) : (
         <>
           <Card>
@@ -119,5 +137,34 @@ export default function HistoryPage() {
         </>
       )}
     </main>
+  );
+}
+
+/** Bars for the months printed on the bill; months over 200 in red. */
+function PrintedChart({ data, unitsLabel, limitLabel }: { data: { name: string; units: number }[]; unitsLabel: string; limitLabel: string }) {
+  const max = Math.max(250, ...data.map((d) => d.units));
+  return (
+    <div dir="ltr" className="mt-3 h-56 w-full" role="img" aria-label={data.map((d) => `${d.name}: ${fmtInt(d.units)}`).join(", ")}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 16, right: 12, bottom: 4, left: -16 }}>
+          <CartesianGrid stroke="#ece6da" vertical={false} />
+          <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#55615a" }} tickLine={false} axisLine={{ stroke: "#e5dfd3" }} interval={0} angle={-35} textAnchor="end" height={44} />
+          <YAxis domain={[0, Math.ceil(max / 50) * 50]} tick={{ fontSize: 11, fill: "#55615a" }} tickLine={false} axisLine={false} />
+          <ReferenceLine
+            y={200}
+            stroke="var(--color-danger)"
+            strokeDasharray="6 4"
+            strokeWidth={2}
+            label={{ value: limitLabel, position: "insideTopRight", fill: "#1c2420", fontSize: 11 }}
+          />
+          <Tooltip formatter={(v) => [fmtInt(Number(v)), unitsLabel]} contentStyle={{ borderRadius: 12, borderColor: "#e5dfd3", fontSize: 13 }} />
+          <Bar dataKey="units" radius={[6, 6, 0, 0]} isAnimationActive={false}>
+            {data.map((d, i) => (
+              <Cell key={i} fill={d.units > 200 ? "var(--color-danger)" : i === data.length - 1 ? "var(--color-brand-700)" : "var(--color-brand-200)"} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

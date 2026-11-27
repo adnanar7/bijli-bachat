@@ -15,6 +15,12 @@ export const TaxLineSchema = z.object({
 });
 export type TaxLine = z.infer<typeof TaxLineSchema>;
 
+/** One row of the past-months usage table printed on bills (units only). */
+export const UsageMonthSchema = z.object({
+  month: z.string().trim().min(1).max(20),
+  units: z.number().finite().min(0).max(100_000),
+});
+
 /**
  * Bill extraction output from the vision model. Validated with zod before use.
  * NOTE: no name / address / CNIC / reference number fields by design.
@@ -38,6 +44,10 @@ export const ExtractedBillSchema = z.object({
   }),
   totalAmount: field(money),
   dueDate: field(z.string().max(40)),
+  // Optional so older clients/tests without it still validate.
+  usageHistory: z
+    .object({ value: z.array(UsageMonthSchema).max(13).nullable(), confidence })
+    .optional(),
 });
 export type ExtractedBill = z.infer<typeof ExtractedBillSchema>;
 export type ExtractedFieldKey = keyof ExtractedBill;
@@ -70,6 +80,8 @@ export const ConfirmedBillSchema = z.object({
   fixedCharge: money.nullable(),
   taxes: z.array(TaxLineSchema).max(40),
   totalAmount: money.nullable(),
+  /** Past months as printed on the bill, oldest first. Defaults to [] for bills saved before this field. */
+  usageHistory: z.array(UsageMonthSchema).max(13).default([]),
 });
 export type ConfirmedBill = z.infer<typeof ConfirmedBillSchema>;
 

@@ -16,13 +16,13 @@ explain last month's bill after the damage is done. BijliBachat helps people **s
 
 | Screen | What the user gets |
 |---|---|
-| **Home (dashboard)** | Value prop and three entry points (scan, sample, manual). Plain-language "How the app works" in 4 steps, "Why 200 units matter" with a live engine example (200 vs 201 units), 8 feature cards, FAQ, and a status card for returning users |
+| **Home (dashboard)** | Value prop and three entry points (scan, sample, manual). Plain-language "How the app works" in 4 steps, "Why 200 units matter" with a live engine example (200 vs 201 units), 12 feature cards, a meter-reading reminder section, FAQ, and a status card for returning users |
 | **Scan** | Bill photo (camera or gallery), compressed on the device, read by Gemini. "Enter manually instead" is always visible |
-| **Confirm** | Every extracted field can be edited. Low-confidence fields are highlighted; code-based sanity checks appear in a banner |
-| **Bill** | Gauge from 0 to 250 with 180 and 200 markers; verdict badge (color + icon + text); cliff cost for this month and for 6 months; per-line breakdown checked against the printed bill; plain-language explanation with read-aloud |
+| **Confirm** | Every extracted field can be edited. Low-confidence fields are highlighted; code-based sanity checks appear in a banner. The past-months table printed on the bill is read too, and "protected?" is pre-filled from its last 6 months (user can change it) |
+| **Bill** | Gauge from 0 to 250 with 180 and 200 markers; verdict badge (color + icon + text); cliff cost for this month and for 6 months; per-line breakdown checked against the printed bill; plain-language explanation with read-aloud; protected streak or "protected again in N months" countdown from the printed months |
 | **Tracker** | Mid-month meter reading, typed or from a photo. Shows units left, a daily budget to stay under 195, the projected range, the likely crossing date, and the projected bill |
-| **Plan** | Appliance estimates calibrated to the bill, live what-if sliders, and a ranked plan ("Run the motor 30 minutes less per day: about 6.8 units, Rs 264 saved") |
-| **History / About** | Units-per-bill chart against the 200 line; privacy, limits, and the unverified rate table |
+| **Plan** | Appliance estimates calibrated to the bill, live what-if sliders, a "who uses the most" bar chart, and a ranked plan ("Run the motor 30 minutes less per day: about 6.8 units, Rs 264 saved") |
+| **History / About** | Last-12-months bar chart from the latest bill (over 200 in red), units-per-bill chart of saved bills against the 200 line; privacy, limits, and the unverified rate table |
 
 ## Design and layout
 
@@ -271,6 +271,10 @@ Decisions made where the brief was ambiguous:
     expected reading date) as an `.ics` file or a Google Calendar link. It lives in the user's own calendar;
     the app stores nothing and needs no push server. The Google link sends only the reminder text and dates
     to Google, and only when the user taps it.
+26. **Protected status from the bill's history table.** A bill is treated as protected when each of the 6 months
+    printed before it was at or under 200 units. This matched both real IESCO bills (Oct 2026). A printed
+    "Protected"/"Non-Protected" label still wins; the user can always change the answer. The countdown assumes
+    protected rates return after 6 months in a row at or under 200 ("as per reports").
 
 ## Privacy
 
@@ -301,7 +305,7 @@ Decisions made where the brief was ambiguous:
 | **zod** | ^4.6.7 | Validation of all AI output and API input |
 | **zustand** (+ persist middleware) | ^5.1.0 | State, persisted to localStorage |
 | **Firebase** (`firebase`: Auth + Firestore, modular SDK, lazy-loaded) | ^13.4.0 | Optional Google sign-in and cloud backup |
-| **recharts** | ^3.11.1 | History line chart |
+| **recharts** | ^3.11.1 | History charts |
 | **Vitest** | ^5.1.2 | Unit tests |
 | **ESLint** + `eslint-config-next` | ^9 / 16.4.6 | Linting |
 | **Google Fonts** via `next/font`: Noto Nastaliq Urdu, Noto Naskh Arabic, Inter, Archivo Black | — | Urdu text (Nastaliq default, Naskh one-line switch in `globals.css`), English body text and all numerals, English display headlines |

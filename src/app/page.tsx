@@ -10,9 +10,13 @@ import {
   IconCheck,
   IconDoc,
   IconGauge,
+  IconHistory,
   IconList,
+  IconLock,
   IconPencil,
+  IconPlug,
   IconShield,
+  IconSparkle,
   IconSpeaker,
   IconTarget,
 } from "@/components/icons";
@@ -42,6 +46,10 @@ const FEATURES = [
   { t: "dash.f6.t", b: "dash.f6.b", Icon: IconSpeaker },
   { t: "dash.f7.t", b: "dash.f7.b", Icon: IconShield },
   { t: "dash.f8.t", b: "dash.f8.b", Icon: IconCheck },
+  { t: "dash.f9.t", b: "dash.f9.b", Icon: IconHistory },
+  { t: "dash.f10.t", b: "dash.f10.b", Icon: IconLock },
+  { t: "dash.f11.t", b: "dash.f11.b", Icon: IconPlug },
+  { t: "dash.f12.t", b: "dash.f12.b", Icon: IconSparkle },
 ] as const;
 
 const FAQ = [
