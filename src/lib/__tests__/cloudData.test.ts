@@ -118,6 +118,7 @@ describe("authErrorKey", () => {
     expect(authErrorKey("auth/invalid-credential")).toBe("wrongLogin");
     expect(authErrorKey("auth/email-already-in-use")).toBe("emailInUse");
     expect(authErrorKey("auth/weak-password")).toBe("weakPassword");
+    expect(authErrorKey("auth/unauthorized-domain")).toBe("badDomain");
     expect(authErrorKey("auth/something-new")).toBe("generic");
   });
 });

@@ -419,6 +419,7 @@ export const en: Dict = {
   "auth.err.tooMany": "Too many tries. Wait a few minutes and try again.",
   "auth.err.network": "No internet connection. Try again.",
   "auth.err.notEnabled": "This sign-in method is turned off. Try Google instead.",
+  "auth.err.badDomain": "Sign-in isn't allowed on this website address yet. The app owner must add it in Firebase (Authorized domains).",
   "auth.err.mismatch": "The two passwords don't match.",
   "auth.err.needEmail": "Type your email first, then tap \"Forgot password?\".",
   "auth.err.generic": "Something went wrong. Try again.",

@@ -140,6 +140,8 @@ export function authErrorKey(code: string): string {
       return "network";
     case "auth/operation-not-allowed":
       return "notEnabled";
+    case "auth/unauthorized-domain":
+      return "badDomain";
     default:
       return "generic";
   }

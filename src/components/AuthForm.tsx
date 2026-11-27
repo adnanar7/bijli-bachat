@@ -26,7 +26,10 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   const [busy, setBusy] = useState(false);
 
   const signup = mode === "signup";
-  const errText = (code: string) => t(`auth.err.${authErrorKey(code)}` as DictKey);
+  const errText = (code: string) => {
+    console.warn("Sign-in failed:", code); // the Firebase code, for debugging; no personal data
+    return t(`auth.err.${authErrorKey(code)}` as DictKey);
+  };
 
   const done = (code: string | null) => {
     setBusy(false);
