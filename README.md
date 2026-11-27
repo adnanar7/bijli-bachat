@@ -197,7 +197,10 @@ Coverage includes:
 - calibration and plan ranking;
 - number-guard rejection, including Urdu digits and number words;
 - route safeguards with Gemini mocked: size, type, rate limit, retry once, no raw errors,
-  PII fields stripped.
+  PII fields stripped;
+- engine vs two real IESCO bills (energy and fixed charges to the rupee);
+- protected status from the printed history (matches both real bills), countdown, month parsing;
+- cloud merge rules, sign-in error mapping, welcome-screen rule, Google Calendar link.
 
 ## Assumptions
 
@@ -282,7 +285,7 @@ Decisions made where the brief was ambiguous:
   logged. Re-encoding also strips EXIF metadata.
 - The extraction schema has **no** name, address, CNIC or reference-number fields. Any
   extra fields the model returns are stripped by zod.
-- By default all user data lives in the browser's localStorage, with no account.
+- By default all user data lives in the browser's localStorage; no account is needed.
   About → "Delete all my data" wipes it (and signs out first, so the cloud copy is not overwritten).
 - **Optional cloud backup:** a user who signs in (Google or email and password) gets one Firestore document,
   `users/{uid}`, holding only the confirmed bill numbers, meter readings, appliances and history.
