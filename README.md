@@ -149,11 +149,12 @@ npm run dev                    # http://localhost:3000
 
 ### Optional cloud backup (Firebase)
 
-Users can sign in with Google to back up and sync their data across devices. Signing in is
-optional: without it the app works exactly as before, on localStorage only.
+Users can create an account or sign in at `/signup` and `/login` (Google, or email and password with
+"forgot password" by email) to back up and sync their data across devices. Signing in is optional:
+without it the app works exactly as before, on localStorage only.
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project (Analytics not needed).
-2. **Authentication → Get started →** enable **Google**.
+2. **Authentication → Get started →** enable **Google** and **Email/Password**.
 3. **Firestore Database → Create database →** production mode, location `asia-south1` (Mumbai).
 4. **Firestore → Rules:** paste the contents of [`firestore.rules`](firestore.rules) and **Publish**.
 5. **Project settings → Your apps → Web (`</>`)**: register an app and copy `apiKey`, `authDomain`,
@@ -253,8 +254,8 @@ Decisions made where the brief was ambiguous:
     from the Bill screen and the header.
 22. **Dashboard example** ("200 vs 201 units") uses a 1 kW load and no taxes, computed live by the engine and
     labeled approximate.
-23. **Cloud backup (added after the hackathon brief, which ruled out a database).** Google sign-in only,
-    optional. On sign-in the device and cloud copies are merged: an empty device takes the cloud copy;
+23. **Cloud backup (added after the hackathon brief, which ruled out a database).** Google or
+    email/password sign-in, optional. No email verification step (keeps sign-up to one screen). On sign-in the device and cloud copies are merged: an empty device takes the cloud copy;
     otherwise the bill, tracker and appliances come from whichever side changed last, and history is
     the union of both (by bill). After that, changes upload about 1.5 s after they happen.
 
@@ -266,11 +267,12 @@ Decisions made where the brief was ambiguous:
   extra fields the model returns are stripped by zod.
 - By default all user data lives in the browser's localStorage, with no account.
   About → "Delete all my data" wipes it (and signs out first, so the cloud copy is not overwritten).
-- **Optional cloud backup:** a user who signs in with Google gets one Firestore document,
+- **Optional cloud backup:** a user who signs in (Google or email and password) gets one Firestore document,
   `users/{uid}`, holding only the confirmed bill numbers, meter readings, appliances and history.
   Drafts, AI-written text and photos are never uploaded, and the bill record has no name,
   address, CNIC or reference-number fields. Downloaded data is re-validated with zod.
-  About → "Delete my cloud data" removes the document and signs out.
+  About → "Delete my cloud data" removes the document and signs out. The sign-in email is held
+  by Firebase Authentication only; it is never written to Firestore.
 - The Firebase SDK loads only after the user taps "Sign in" (or on a device already signed in),
   so the sample path still makes zero network calls.
 

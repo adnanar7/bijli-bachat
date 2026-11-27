@@ -1,8 +1,8 @@
 "use client";
 
 import { useT } from "@/i18n";
-import { cloudConfigured, deleteCloudData, signIn, signOutCloud, useCloudStore } from "@/lib/cloud";
-import { Button, Card } from "./ui";
+import { cloudConfigured, deleteCloudData, signOutCloud, useCloudStore } from "@/lib/cloud";
+import { Button, Card, LinkButton } from "./ui";
 import { IconCloud } from "./icons";
 import { toast } from "./Toaster";
 
@@ -13,7 +13,6 @@ export function AccountCard() {
   if (!cloudConfigured()) return null;
 
   const signedIn = status === "syncing" || status === "synced" || (status === "error" && email);
-  const busy = status === "connecting" || status === "off";
 
   return (
     <Card className="flex flex-col gap-3">
@@ -53,16 +52,12 @@ export function AccountCard() {
               {t("cloud.error")}
             </p>
           )}
-          <Button
-            variant="primary"
-            disabled={busy}
-            onClick={async () => {
-              const ok = await signIn();
-              if (!ok) toast(t("cloud.error"), "error");
-            }}
-          >
-            <IconCloud /> {busy ? t("cloud.connecting") : t("cloud.signIn")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <LinkButton href="/login">{t("auth.signinBtn")}</LinkButton>
+            <LinkButton href="/signup" variant="secondary">
+              {t("auth.signupBtn")}
+            </LinkButton>
+          </div>
         </>
       )}
     </Card>

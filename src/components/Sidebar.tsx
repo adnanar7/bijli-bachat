@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLangStore, useT } from "@/i18n";
 import { EXTRA_NAV, MAIN_NAV, isActive } from "./nav";
 import { IconBolt, IconGlobe, IconShield } from "./icons";
+import { AccountLink } from "./AccountLink";
 
 /** Desktop navigation (≥ lg). Sits on the start edge, so it flips sides in Urdu. */
 export function Sidebar() {
@@ -44,6 +45,10 @@ export function Sidebar() {
         <ul className="flex flex-col gap-1 border-t border-white/15 pt-4">{EXTRA_NAV.map(item)}</ul>
       </nav>
 
+      <AccountLink
+        showLabel
+        className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/40 font-semibold text-white hover:bg-white/10"
+      />
       <button
         type="button"
         onClick={toggle}

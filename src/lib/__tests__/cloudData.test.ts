@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEmptyLocal, mergeSnapshots, parseSnapshot, toSnapshot, type SyncedState } from "../cloudData";
+import { authErrorKey, isEmptyLocal, mergeSnapshots, parseSnapshot, toSnapshot, type SyncedState } from "../cloudData";
 import { buildSample, SAMPLE_IDS } from "@/data/samples";
 import { defaultAppliances } from "@/data/appliances";
 
@@ -92,5 +92,16 @@ describe("mergeSnapshots", () => {
     expect(m.history).toHaveLength(36);
     expect(m.history.filter((x) => x.billId === "a")).toHaveLength(1);
     expect(m.history[0].savedAt).toBe("2026-11-26T00:00:00.000Z");
+  });
+});
+
+describe("authErrorKey", () => {
+  it("maps Firebase codes to messages and never leaks which part of a login was wrong", () => {
+    expect(authErrorKey("auth/user-not-found")).toBe("wrongLogin");
+    expect(authErrorKey("auth/wrong-password")).toBe("wrongLogin");
+    expect(authErrorKey("auth/invalid-credential")).toBe("wrongLogin");
+    expect(authErrorKey("auth/email-already-in-use")).toBe("emailInUse");
+    expect(authErrorKey("auth/weak-password")).toBe("weakPassword");
+    expect(authErrorKey("auth/something-new")).toBe("generic");
   });
 });

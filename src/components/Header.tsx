@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLangStore, useT } from "@/i18n";
 import { IconBolt, IconGlobe, IconInfo } from "./icons";
+import { AccountLink } from "./AccountLink";
 
 /** Phone / tablet header. On desktop the sidebar carries the logo and language switch. */
 export function Header() {
@@ -18,6 +19,7 @@ export function Header() {
           <span className="display text-lg">{t("app.name")}</span>
         </Link>
         <div className="flex items-center gap-1">
+          <AccountLink className="grid size-12 place-items-center rounded-full text-brand-700 hover:bg-brand-50" />
           <Link
             href="/about"
             aria-label={t("nav.about")}

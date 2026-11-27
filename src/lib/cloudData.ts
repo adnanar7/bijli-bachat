@@ -111,3 +111,28 @@ export function mergeSnapshots(
 
   return { bill: base.bill, tracker: base.tracker, appliances: base.appliances, history };
 }
+
+/** Firebase Auth error code to an i18n key suffix under "auth.err.". */
+export function authErrorKey(code: string): string {
+  switch (code) {
+    case "auth/invalid-email":
+      return "invalidEmail";
+    case "auth/missing-password":
+    case "auth/weak-password":
+      return "weakPassword";
+    case "auth/email-already-in-use":
+      return "emailInUse";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "wrongLogin";
+    case "auth/too-many-requests":
+      return "tooMany";
+    case "auth/network-request-failed":
+      return "network";
+    case "auth/operation-not-allowed":
+      return "notEnabled";
+    default:
+      return "generic";
+  }
+}

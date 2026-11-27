@@ -154,8 +154,10 @@ export function startCloud() {
 const CANCELLED = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
 const NEEDS_REDIRECT = new Set(["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"]);
 
-/** Returns false when sign-in failed (not when the user closed the popup). */
-export async function signIn(): Promise<boolean> {
+const codeOf = (e: unknown) => (e as { code?: string }).code ?? "unknown";
+
+/** Google sign-in (also creates the account). Returns null on success, "cancelled" if the user closed the popup, else a Firebase error code. */
+export async function signIn(): Promise<string | null> {
   setStatus("connecting");
   try {
     const { auth, authMod } = await loadSdk();
@@ -164,22 +166,47 @@ export async function signIn(): Promise<boolean> {
     try {
       await authMod.signInWithPopup(auth, provider);
     } catch (e) {
-      const code = (e as { code?: string }).code ?? "";
+      const code = codeOf(e);
       if (NEEDS_REDIRECT.has(code)) {
         localStorage.setItem(SIGNED_IN_FLAG, "1");
         await authMod.signInWithRedirect(auth, provider);
-        return true;
+        return null;
       }
       if (CANCELLED.has(code)) {
         setStatus(auth.currentUser ? "synced" : "signedOut");
-        return true;
+        return "cancelled";
       }
       throw e;
     }
-    return true;
-  } catch {
-    setStatus("error");
-    return false;
+    return null;
+  } catch (e) {
+    setStatus("signedOut");
+    return codeOf(e);
+  }
+}
+
+/** Email sign-up or sign-in. Returns null on success, else a Firebase error code. */
+export async function emailAuth(mode: "signin" | "signup", email: string, password: string): Promise<string | null> {
+  setStatus("connecting");
+  try {
+    const { auth, authMod } = await loadSdk();
+    const fn = mode === "signup" ? authMod.createUserWithEmailAndPassword : authMod.signInWithEmailAndPassword;
+    await fn(auth, email.trim(), password);
+    return null;
+  } catch (e) {
+    setStatus("signedOut");
+    return codeOf(e);
+  }
+}
+
+/** Sends Firebase's password-reset email. Returns null on success, else a Firebase error code. */
+export async function resetPassword(email: string): Promise<string | null> {
+  try {
+    const { auth, authMod } = await loadSdk();
+    await authMod.sendPasswordResetEmail(auth, email.trim());
+    return null;
+  } catch (e) {
+    return codeOf(e);
   }
 }
 
