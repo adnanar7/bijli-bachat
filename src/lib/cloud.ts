@@ -13,10 +13,11 @@ import type { FirebaseApp } from "firebase/app";
 import type { Auth, User } from "firebase/auth";
 import type { Firestore } from "firebase/firestore";
 import { useAppStore } from "./store";
-import { mergeSnapshots, parseSnapshot, toSnapshot, type SyncedState } from "./cloudData";
+import { isEmptyLocal, mergeSnapshots, needsWelcome, parseSnapshot, toSnapshot, type SyncedState } from "./cloudData";
 
 const SIGNED_IN_FLAG = "bb-cloud";
 const LOCAL_UPDATED_KEY = "bb-updated-at";
+const WELCOMED_KEY = "bb-welcomed";
 const UPLOAD_DELAY_MS = 1500;
 
 // Must be literal process.env.NEXT_PUBLIC_* reads so Next inlines them at build time.
@@ -110,7 +111,7 @@ async function onUser(u: User | null) {
   }
   currentUid = u.uid;
   localStorage.setItem(SIGNED_IN_FLAG, "1");
-  localStorage.setItem("bb-welcomed", "1"); // keep skipping /welcome after a later sign-out
+  markWelcomed(); // keep skipping /welcome after a later sign-out
   setStatus("syncing", u.email);
   try {
     const { db, fsMod } = await loadSdk();
@@ -126,6 +127,18 @@ async function onUser(u: User | null) {
     applying = false;
     setStatus("error");
   }
+}
+
+/** Remember that this device has chosen how to start (account, sample or guest). */
+export const markWelcomed = () => localStorage.setItem(WELCOMED_KEY, "1");
+
+/** Call after the app store has rehydrated. */
+export function shouldShowWelcome(path: string): boolean {
+  return needsWelcome(path, {
+    welcomed: Boolean(localStorage.getItem(WELCOMED_KEY)),
+    signedIn: Boolean(localStorage.getItem(SIGNED_IN_FLAG)),
+    hasData: !isEmptyLocal(useAppStore.getState()),
+  });
 }
 
 let started = false;

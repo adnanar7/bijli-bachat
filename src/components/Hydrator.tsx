@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { create } from "zustand";
 import { dirOf, useLangStore } from "@/i18n";
 import { useAppStore } from "@/lib/store";
-import { startCloud } from "@/lib/cloud";
+import { shouldShowWelcome, startCloud } from "@/lib/cloud";
 
 const useHydratedStore = create<{ hydrated: boolean }>(() => ({ hydrated: false }));
 
@@ -13,12 +13,6 @@ const useHydratedStore = create<{ hydrated: boolean }>(() => ({ hydrated: false 
 export function useHydrated() {
   return useHydratedStore((s) => s.hydrated);
 }
-
-const WELCOMED_KEY = "bb-welcomed";
-/** Pages a first-time visitor may open without passing /welcome. */
-const OPEN_PATHS = ["/welcome", "/login", "/signup", "/sample", "/about"];
-
-export const markWelcomed = () => localStorage.setItem(WELCOMED_KEY, "1");
 
 export function Hydrator() {
   const lang = useLangStore((s) => s.lang);
@@ -34,11 +28,7 @@ export function Hydrator() {
       if (q === "en" || q === "ur") useLangStore.getState().setLang(q);
       if (!cancelled) useHydratedStore.setState({ hydrated: true });
       startCloud();
-      // First visit (no data, never signed in, never chose): show the welcome screen first.
-      const { bill, history } = useAppStore.getState();
-      const firstVisit = !localStorage.getItem(WELCOMED_KEY) && !localStorage.getItem("bb-cloud") && !bill && history.length === 0;
-      if (!cancelled && firstVisit && !OPEN_PATHS.includes(window.location.pathname))
-        router.replace("/welcome" + window.location.search);
+      if (!cancelled && shouldShowWelcome(window.location.pathname)) router.replace("/welcome" + window.location.search);
     })();
     return () => {
       cancelled = true;

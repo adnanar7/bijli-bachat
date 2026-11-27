@@ -258,6 +258,10 @@ Decisions made where the brief was ambiguous:
     email/password sign-in, optional. No email verification step (keeps sign-up to one screen). On sign-in the device and cloud copies are merged: an empty device takes the cloud copy;
     otherwise the bill, tracker and appliances come from whichever side changed last, and history is
     the union of both (by bill). After that, changes upload about 1.5 s after they happen.
+24. **Welcome screen.** A first-time visitor (no data on the device, never signed in, never chose) is sent to
+    `/welcome` to pick: create account, sign in, try a sample, or continue without an account. The choice is
+    remembered in localStorage (`bb-welcomed`). The check runs in the browser after the saved data loads, so an
+    app page can show for a moment before the redirect; there is no server session to check earlier.
 
 ## Privacy
 

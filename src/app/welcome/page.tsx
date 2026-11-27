@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/i18n";
-import { markWelcomed } from "@/components/Hydrator";
 import { AuthShell } from "@/components/AuthShell";
-import { cloudConfigured } from "@/lib/cloud";
+import { cloudConfigured, markWelcomed, useCloudStore } from "@/lib/cloud";
 import { Button, LinkButton } from "@/components/ui";
 import { IconShield } from "@/components/icons";
 
@@ -12,6 +12,12 @@ import { IconShield } from "@/components/icons";
 export default function WelcomePage() {
   const { t } = useT();
   const router = useRouter();
+  const signedInEmail = useCloudStore((s) => s.email);
+  // Already signed in: nothing to choose here.
+  useEffect(() => {
+    if (signedInEmail) router.replace("/");
+  }, [signedInEmail, router]);
+
   const go = (href: string) => {
     markWelcomed();
     router.push(href);

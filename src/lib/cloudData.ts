@@ -112,6 +112,14 @@ export function mergeSnapshots(
   return { bill: base.bill, tracker: base.tracker, appliances: base.appliances, history };
 }
 
+/** Pages a first-time visitor may open without passing /welcome. */
+const OPEN_PATHS = ["/welcome", "/login", "/signup", "/sample", "/about"];
+
+/** First visit (never chose, never signed in, no data on this device) to an app page: show /welcome first. */
+export function needsWelcome(path: string, s: { welcomed: boolean; signedIn: boolean; hasData: boolean }): boolean {
+  return !s.welcomed && !s.signedIn && !s.hasData && !OPEN_PATHS.includes(path);
+}
+
 /** Firebase Auth error code to an i18n key suffix under "auth.err.". */
 export function authErrorKey(code: string): string {
   switch (code) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorKey, isEmptyLocal, mergeSnapshots, parseSnapshot, toSnapshot, type SyncedState } from "../cloudData";
+import { authErrorKey, isEmptyLocal, mergeSnapshots, needsWelcome, parseSnapshot, toSnapshot, type SyncedState } from "../cloudData";
 import { buildSample, SAMPLE_IDS } from "@/data/samples";
 import { defaultAppliances } from "@/data/appliances";
 
@@ -92,6 +92,22 @@ describe("mergeSnapshots", () => {
     expect(m.history).toHaveLength(36);
     expect(m.history.filter((x) => x.billId === "a")).toHaveLength(1);
     expect(m.history[0].savedAt).toBe("2026-11-26T00:00:00.000Z");
+  });
+});
+
+describe("needsWelcome", () => {
+  const fresh = { welcomed: false, signedIn: false, hasData: false };
+  it("sends only a brand-new visitor on an app page to /welcome", () => {
+    expect(needsWelcome("/", fresh)).toBe(true);
+    expect(needsWelcome("/tracker", fresh)).toBe(true);
+  });
+  it("never blocks sign-in, sample or about pages", () => {
+    for (const p of ["/welcome", "/login", "/signup", "/sample", "/about"]) expect(needsWelcome(p, fresh)).toBe(false);
+  });
+  it("skips returning users", () => {
+    expect(needsWelcome("/", { ...fresh, welcomed: true })).toBe(false);
+    expect(needsWelcome("/", { ...fresh, signedIn: true })).toBe(false);
+    expect(needsWelcome("/", { ...fresh, hasData: true })).toBe(false);
   });
 });
 

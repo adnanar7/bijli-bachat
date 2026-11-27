@@ -48,7 +48,9 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
     setError(null);
     setInfo(null);
     if (!email.trim()) return setError(t("auth.err.needEmail"));
+    setBusy(true);
     const code = await resetPassword(email);
+    setBusy(false);
     // Same message whether or not the account exists, so emails cannot be probed.
     if (code && authErrorKey(code) !== "wrongLogin") setError(errText(code));
     else setInfo(t("auth.resetSent"));
@@ -151,7 +153,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             {busy ? t("cloud.connecting") : signup ? t("auth.signupBtn") : t("auth.signinBtn")}
           </Button>
           {!signup && (
-            <button type="button" onClick={onForgot} className="min-h-12 text-sm font-semibold text-brand-700 underline">
+            <button type="button" onClick={onForgot} disabled={busy} className="min-h-12 text-sm font-semibold text-brand-700 underline">
               {t("auth.forgot")}
             </button>
           )}

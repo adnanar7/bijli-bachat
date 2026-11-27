@@ -33,7 +33,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <div className="flex max-w-lg flex-col gap-3">
-          <h2 className="text-2xl lg:text-5xl">{t("app.tagline")}</h2>
+          <p className="text-2xl lg:text-5xl">{t("app.tagline")}</p>
           <p className="text-white/85 lg:text-lg">{t("app.sub")}</p>
         </div>
         <p className="hidden max-w-sm items-start gap-2 text-sm text-white/80 lg:flex">
