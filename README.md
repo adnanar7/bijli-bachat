@@ -145,9 +145,28 @@ npm run dev                    # http://localhost:3000
 | `GEMINI_MODEL` | no | `gemini-3.8-flash` | Primary model for reading bill and meter photos (most accurate). |
 | `GEMINI_FALLBACK_MODEL` | no | `gemini-3.5-flash-lite,gemini-3.1-flash-lite` | Tried in order if the primary is overloaded, errors, is slow or returns invalid output, all within the same time budget. |
 | `GEMINI_TEXT_MODEL` | no | `gemini-3.5-flash-lite` | Fast model for explanation wording (fits the 8-second limit). |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | no | — | Optional cloud backup. If any is empty, the "Cloud backup" card is hidden and the app is local-only. Public by design; see below. |
 
-**Deploy on Vercel:** import the repo, add the two env vars, and deploy. No database or other
-services are needed.
+### Optional cloud backup (Firebase)
+
+Users can sign in with Google to back up and sync their data across devices. Signing in is
+optional: without it the app works exactly as before, on localStorage only.
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project (Analytics not needed).
+2. **Authentication → Get started →** enable **Google**.
+3. **Firestore Database → Create database →** production mode, location `asia-south1` (Mumbai).
+4. **Firestore → Rules:** paste the contents of [`firestore.rules`](firestore.rules) and **Publish**.
+5. **Project settings → Your apps → Web (`</>`)**: register an app and copy `apiKey`, `authDomain`,
+   `projectId` and `appId` into the four `NEXT_PUBLIC_FIREBASE_*` variables.
+6. **Authentication → Settings → Authorized domains:** add your deployed domain (e.g. `your-app.vercel.app`).
+
+The Firebase web config is not a secret: it identifies the project, and the security rules decide
+who can read or write. Each user can only read, write or delete their own document `users/{uid}`,
+and the rules reject unknown fields.
+
+**Deploy on Vercel:** import the repo, add `GEMINI_API_KEY` (and the four `NEXT_PUBLIC_FIREBASE_*`
+variables if you want cloud backup), and deploy. `NEXT_PUBLIC_*` values are built into the page,
+so redeploy after changing them.
 
 Useful links for demos: `/sample?id=safe|warning|crossed|lockedout` loads a sample bill
 directly, and `?lang=en` or `?lang=ur` sets the language on any page.
@@ -234,6 +253,10 @@ Decisions made where the brief was ambiguous:
     from the Bill screen and the header.
 22. **Dashboard example** ("200 vs 201 units") uses a 1 kW load and no taxes, computed live by the engine and
     labeled approximate.
+23. **Cloud backup (added after the hackathon brief, which ruled out a database).** Google sign-in only,
+    optional. On sign-in the device and cloud copies are merged: an empty device takes the cloud copy;
+    otherwise the bill, tracker and appliances come from whichever side changed last, and history is
+    the union of both (by bill). After that, changes upload about 1.5 s after they happen.
 
 ## Privacy
 
@@ -241,8 +264,15 @@ Decisions made where the brief was ambiguous:
   logged. Re-encoding also strips EXIF metadata.
 - The extraction schema has **no** name, address, CNIC or reference-number fields. Any
   extra fields the model returns are stripped by zod.
-- All user data lives in the browser's localStorage. There are no accounts and no database.
-  About → "Delete all my data" wipes it.
+- By default all user data lives in the browser's localStorage, with no account.
+  About → "Delete all my data" wipes it (and signs out first, so the cloud copy is not overwritten).
+- **Optional cloud backup:** a user who signs in with Google gets one Firestore document,
+  `users/{uid}`, holding only the confirmed bill numbers, meter readings, appliances and history.
+  Drafts, AI-written text and photos are never uploaded, and the bill record has no name,
+  address, CNIC or reference-number fields. Downloaded data is re-validated with zod.
+  About → "Delete my cloud data" removes the document and signs out.
+- The Firebase SDK loads only after the user taps "Sign in" (or on a device already signed in),
+  so the sample path still makes zero network calls.
 
 ## Disclosure: APIs, libraries and AI tools
 
@@ -255,6 +285,7 @@ Decisions made where the brief was ambiguous:
 | **Tailwind CSS** + `@tailwindcss/turbopack` | 4.3.3 | Styling (logical properties for RTL) |
 | **zod** | ^4.6.7 | Validation of all AI output and API input |
 | **zustand** (+ persist middleware) | ^5.1.0 | State, persisted to localStorage |
+| **Firebase** (`firebase`: Auth + Firestore, modular SDK, lazy-loaded) | ^13.4.0 | Optional Google sign-in and cloud backup |
 | **recharts** | ^3.11.1 | History line chart |
 | **Vitest** | ^5.1.2 | Unit tests |
 | **ESLint** + `eslint-config-next` | ^9 / 16.4.6 | Linting |

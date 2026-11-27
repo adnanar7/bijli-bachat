@@ -15,7 +15,11 @@ every AI-written explanation.
 ## HARD CONSTRAINTS
 - Ship a working vertical slice first, polish second. After each phase run
   `npm run typecheck && npm run lint && npm test`, then commit. Never leave main broken.
-- No database, no login, no accounts. Persistence = localStorage only (zustand persist).
+- localStorage is the source of truth (zustand persist); the app must work fully without
+  signing in. Optional cloud backup (user decision, Nov 2026): Google sign-in (Firebase Auth)
+  + one Firestore doc `users/{uid}` (`src/lib/cloud.ts`, pure logic in `src/lib/cloudData.ts`,
+  rules in `firestore.rules`). Only bill numbers, tracker, appliances, history are synced.
+  Firebase loads lazily, so the sample path stays network-free.
 - Minimal dependencies. Every library added must be listed in README.md under
   "Disclosure: APIs, libraries and AI tools".
 - Never invent tariff values. Only the values from the spec live in
@@ -27,7 +31,7 @@ every AI-written explanation.
 - Gemini is server-side only (route handlers), JSON mode + response schema, zod-validated.
 - Western digits everywhere. Logical Tailwind props (ms/me/ps/pe/text-start) for RTL.
 - "Try a sample" path must work with zero network calls.
-- Not in scope: accounts, sync, DB, WhatsApp, payments, IoT, solar, native app, CO2, optimizer.
+- Not in scope: WhatsApp, payments, IoT, solar, native app, CO2, optimizer.
 
 ## Build order
 1. Scaffold, Tailwind, fonts, i18n + RTL. Landing renders ur/en at 390 px.
@@ -49,6 +53,8 @@ every AI-written explanation.
 - `cacheComponents` is OFF on purpose (client-only app reads today's date).
 - If `next dev` pages reload in a loop or SSR shows raw i18n keys, the Turbopack
   dev cache is stale: stop the server, delete `.next/`, restart.
+- On Windows, Vitest sometimes fails every file with "failed to find the current suite" when
+  run from Git Bash. Run `npm test` from PowerShell or cmd instead (passes there).
 
 ## Commands
 - `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` · `npm test`

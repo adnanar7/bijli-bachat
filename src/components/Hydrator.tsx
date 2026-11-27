@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { dirOf, useLangStore } from "@/i18n";
 import { useAppStore } from "@/lib/store";
+import { startCloud } from "@/lib/cloud";
 
 const useHydratedStore = create<{ hydrated: boolean }>(() => ({ hydrated: false }));
 
@@ -24,6 +25,7 @@ export function Hydrator() {
       const q = new URLSearchParams(window.location.search).get("lang");
       if (q === "en" || q === "ur") useLangStore.getState().setLang(q);
       if (!cancelled) useHydratedStore.setState({ hydrated: true });
+      startCloud();
     })();
     return () => {
       cancelled = true;

@@ -8,6 +8,8 @@ import { fmtDate } from "@/lib/format";
 import { Button, Card, LinkButton, Num, Tag } from "@/components/ui";
 import { IconHistory, IconInfo, IconShield } from "@/components/icons";
 import { toast } from "@/components/Toaster";
+import { AccountCard } from "@/components/AccountCard";
+import { signOutCloud } from "@/lib/cloud";
 
 type RawSlab = { from: number; to: number | null; rate: number; placeholder?: boolean };
 type RawFixed = { upTo: number | null; amount: number; placeholder?: boolean };
@@ -66,6 +68,8 @@ export default function AboutPage() {
         <p className="mt-2">{t("about.privacy")}</p>
       </Card>
 
+      <AccountCard />
+
       <Card>
         <h2 className="text-lg font-bold text-brand-800">{t("about.limitsTitle")}</h2>
         <ul className="mt-2 list-disc ps-6">
@@ -96,8 +100,10 @@ export default function AboutPage() {
       </LinkButton>
       <Button
         variant="danger"
-        onClick={() => {
+        onClick={async () => {
           if (!window.confirm(t("about.confirmClear"))) return;
+          // Sign out first so the emptied device is not uploaded over the cloud copy.
+          await signOutCloud();
           resetAll();
           toast(t("about.cleared"), "success");
           router.push("/");
