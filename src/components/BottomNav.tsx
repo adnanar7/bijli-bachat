@@ -9,6 +9,7 @@ import { MAIN_NAV, isActive } from "./nav";
 export function BottomNav() {
   const { t } = useT();
   const path = usePathname();
+  if (path === "/welcome") return null;
   return (
     <nav
       aria-label={t("nav.main")}

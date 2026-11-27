@@ -110,6 +110,7 @@ async function onUser(u: User | null) {
   }
   currentUid = u.uid;
   localStorage.setItem(SIGNED_IN_FLAG, "1");
+  localStorage.setItem("bb-welcomed", "1"); // keep skipping /welcome after a later sign-out
   setStatus("syncing", u.email);
   try {
     const { db, fsMod } = await loadSdk();
