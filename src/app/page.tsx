@@ -26,8 +26,7 @@ import { VerdictBadge } from "@/components/Verdict";
 import { Money } from "@/components/BillParts";
 import { analyzeBill } from "@/lib/billModel";
 import { computeBill, DEFAULT_CONFIG } from "@/engine/tariff";
-import { fmtInt, todayISO } from "@/lib/format";
-import { reminderWindow } from "@/lib/reminder";
+import { fmtInt } from "@/lib/format";
 import { ReminderCard } from "@/components/tracker/ReminderCard";
 
 const HOW = [
@@ -65,7 +64,7 @@ export default function Dashboard() {
   const hydrated = useHydrated();
   const bill = useAppStore((s) => s.bill);
   const tracker = useAppStore((s) => s.tracker);
-  const canRemind = hydrated && tracker != null && reminderWindow(todayISO(), tracker.nextDate) != null;
+  const canRemind = hydrated && tracker != null;
   const analysis = useMemo(() => (bill ? analyzeBill(bill) : null), [bill]);
 
   // "Why 200 matters" example — computed by the engine, never hard-coded.

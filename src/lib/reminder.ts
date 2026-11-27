@@ -32,8 +32,13 @@ export function googleCalendarUrl(r: Reminder): string {
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
-/** Reminders run from tomorrow until the next reading date; null when that date is too close or past. */
-export function reminderWindow(today: string, nextDate: string): { start: string; until: string } | null {
+/**
+ * Reminders run from tomorrow until the next reading date. If that date is tomorrow or already
+ * past (an older bill), roll it forward in 30-day cycles, since DISCOs read about monthly.
+ */
+export function reminderWindow(today: string, nextDate: string): { start: string; until: string } {
   const start = addDays(today, 1);
-  return start < nextDate ? { start, until: nextDate } : null;
+  let until = nextDate;
+  while (until <= start) until = addDays(until, 30);
+  return { start, until };
 }

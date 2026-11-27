@@ -13,7 +13,6 @@ const EVERY_DAYS = 3;
 export function ReminderCard({ tracker }: { tracker: TrackerState }) {
   const { t, lang } = useT();
   const win = reminderWindow(todayISO(), tracker.nextDate);
-  if (!win) return null;
 
   const open = () => {
     const url = googleCalendarUrl({

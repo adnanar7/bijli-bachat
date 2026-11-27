@@ -22,8 +22,10 @@ describe("reminderWindow", () => {
   it("starts tomorrow and ends on the next reading date", () => {
     expect(reminderWindow("2026-11-27", "2026-12-10")).toEqual({ start: "2026-11-28", until: "2026-12-10" });
   });
-  it("is null when the reading date is tomorrow or past", () => {
-    expect(reminderWindow("2026-12-09", "2026-12-10")).toBeNull();
-    expect(reminderWindow("2026-12-12", "2026-12-10")).toBeNull();
+  it("rolls a past or too-close reading date forward by 30-day cycles", () => {
+    // Real bill read 20 Oct: expected 19 Nov has passed on 27 Nov, so remind until 19 Dec.
+    expect(reminderWindow("2026-11-27", "2026-11-19")).toEqual({ start: "2026-11-28", until: "2026-12-19" });
+    expect(reminderWindow("2026-12-09", "2026-12-10")).toEqual({ start: "2026-12-10", until: "2027-01-09" });
+    expect(reminderWindow("2027-03-01", "2026-11-19").until > "2027-03-02").toBe(true);
   });
 });
