@@ -222,6 +222,12 @@ export const en: Dict = {
   "sanity.date_order": "The previous reading date should be before the present one.",
   "sanity.units_unusual": "The units look unusually high.",
 
+  "reminder.title": "Remind me to read the meter",
+  "reminder.desc": "Every {days} days at 8 pm until {date}. It goes into your phone's own calendar.",
+  "reminder.ics": "Add to calendar",
+  "reminder.google": "Add to Google Calendar",
+  "reminder.eventTitle": "Read your electricity meter (BijliBachat)",
+  "reminder.eventBody": "Type the big kWh number into the BijliBachat tracker so you stay under 200 units.",
   "tracker.title": "Meter tracker",
   "tracker.desc": "Note your meter reading mid-month. We'll tell you how many units a day you can use to stay under 200.",
   "tracker.cycle": "Billing cycle",

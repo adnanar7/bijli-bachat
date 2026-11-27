@@ -11,6 +11,7 @@ import { VerdictBadge } from "@/components/Verdict";
 import { Money } from "@/components/BillParts";
 import { ProgressBar } from "@/components/tracker/ProgressBar";
 import { MeterReadingInput } from "@/components/tracker/MeterReadingInput";
+import { ReminderCard } from "@/components/tracker/ReminderCard";
 import { runProjection, trackerContext } from "@/lib/trackerModel";
 import { fmt1, fmtDate, fmtInt, todayISO } from "@/lib/format";
 import { addDays, isISODate } from "@/engine/dates";
@@ -56,6 +57,7 @@ export default function TrackerPage() {
                 }}
               />
               <ReadingsList tracker={tracker} />
+              <ReminderCard tracker={tracker} />
               <CycleSettings tracker={tracker} />
             </div>
           </div>
