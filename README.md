@@ -1,59 +1,138 @@
-# BijliBachat AI — بجلی بچت
+<div align="center">
 
-**Stop crossing 200 units before the bill arrives.**
-A responsive, Urdu-first (English toggle) web app (phone, tablet and desktop) for Pakistani households on the
-*protected* electricity category.
+# BIJLIBACHAT AI
+
+### بجلی بچت
+
+**Understand your electricity use before the bill arrives.**
+
+A responsive, Urdu-first household electricity platform for people in Pakistan. It explains a bill, follows meter readings through the month, and lays out practical options while there is still time to change how the home uses electricity.
+
+Built for the Capital Youth Expo Hackathon, Innovation Sprint, on Track 3 — FinTech & Financial Inclusion.
+
+![Capital Youth Expo Hackathon](https://img.shields.io/badge/Capital%20Youth%20Expo-Hackathon-1E45FB?style=for-the-badge)
+![Track 3 — FinTech & Financial Inclusion](https://img.shields.io/badge/Track%203-FinTech%20%26%20Financial%20Inclusion-0B1E33?style=for-the-badge)
+![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google%20Gemini-extraction%20%26%20wording-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+
+[**Launch Live Demo**](https://bijli-bachat-khaki.vercel.app/) · [**Explore Source Code**](https://github.com/adnanar7/bijli-bachat) · [**Explore Features**](#key-features)
+
+[The problem](#the-problem) · [How it works](#how-it-works) · [The engine](#core-engineering-principle) · [Architecture](#architecture) · [Tariff disclosure](#tariff-sources-and-responsible-disclosure) · [Get started](#getting-started)
+
+</div>
+
+---
 
 ## The problem
 
-Households using up to 200 units a month get "protected" electricity rates. Going over
-200 units, even by 1 unit, can remove that status. Per widely reported rules, it can also
-lock the household into much higher non-protected rates for six months. Existing tools
-explain last month's bill after the damage is done. BijliBachat helps people **stay under
-200 during the month** and explains everything in simple Urdu.
+A household electricity bill in Pakistan often arrives as a single payable total. By then, the month is over. Families still have to answer practical questions with very little information in hand:
 
-## What it does
+- What will this month cost before the bill is printed?
+- Which units, fixed charges, and taxes make up the total?
+- How much has the meter already moved, and what pace does that imply for the rest of the cycle?
+- Which everyday uses are large enough that a smaller change would matter?
+- How should the home plan the next few weeks around that expense?
 
-| Screen | What the user gets |
+Slab structure makes the question sharper. The engine in this project models a widely reported protected category and a higher non-protected treatment, including a limit of 200 units and a six-month lockout. Those two rules are **not** marked verified in [`src/engine/tariff.config.json`](src/engine/tariff.config.json). Distribution companies differ, and published tariffs change. The app shows the lockout and the path back to protected rates as “as per reports — check with your DISCO.”
+
+This matters for household budgeting. Electricity is a recurring expense, and understanding it earlier helps a family set money aside and decide what to switch off. BijliBachat AI is a household aid for that decision. It does not report measured financial-inclusion outcomes, and it does not speak for a distribution company, a bank, or a government tariff notice.
+
+## What is BijliBachat AI?
+
+BijliBachat AI (بجلی بچت) is a household electricity intelligence platform. A person photographs a bill or types it in, confirms every field, and then uses the same confirmed numbers to read the bill, track the meter, sketch the rest of the month, and try appliance changes.
+
+It is written for a Pakistani household, in Urdu first, with an English toggle on the same pages. Phone, tablet, and desktop layouts share one interface. Urdu runs right to left.
+
+The project is an independent hackathon build. It is not an official electricity-provider tool, and it is not a government-approved tariff calculator. When the engine and a printed bill disagree, the bill screen says so. The printed bill is what the household pays.
+
+## Key features
+
+| Feature | What the app does today |
 |---|---|
-| **Home (dashboard)** | Value prop and three entry points (scan, sample, manual). Plain-language "How the app works" in 4 steps, "Why 200 units matter" with a live engine example (200 vs 201 units), 12 feature cards, a meter-reading reminder section, FAQ, and a status card for returning users |
-| **Scan** | Bill photo (camera or gallery), compressed on the device, read by Gemini. "Enter manually instead" is always visible |
-| **Confirm** | Every extracted field can be edited. Low-confidence fields are highlighted; code-based sanity checks appear in a banner. The past-months table printed on the bill is read too, and "protected?" is pre-filled from its last 6 months (user can change it) |
-| **Bill** | Gauge from 0 to 250 with 180 and 200 markers; verdict badge (color + icon + text); cliff cost for this month and for 6 months; per-line breakdown checked against the printed bill; plain-language explanation with read-aloud; protected streak or "protected again in N months" countdown from the printed months |
-| **Tracker** | Mid-month meter reading, typed or from a photo. Shows units left, a daily budget to stay under 195, the projected range, the likely crossing date, and the projected bill |
-| **Plan** | Appliance estimates calibrated to the bill, live what-if sliders, a "who uses the most" bar chart, and a ranked plan ("Run the motor 30 minutes less per day: about 6.8 units, Rs 264 saved") |
-| **History / About** | Last-12-months bar chart from the latest bill (over 200 in red), units-per-bill chart of saved bills against the 200 line; privacy, limits, and the unverified rate table |
+| **Home / Dashboard** | States the product, and offers three ways in: scan a bill, try a sample, or enter it by hand. Returning users see a status card. The page also explains the flow, runs a live engine example, links the main tools, reminds the household to read the meter, and answers common questions. |
+| **Bill scanning and OCR** | Accepts a camera or gallery photo. The browser compresses it before upload. Gemini returns structured fields. “Enter manually instead” stays available, including when no API key is configured. |
+| **Confirmation and bill analysis** | Every extracted field can be edited before it is used. Low-confidence fields are highlighted. Code-based sanity checks appear in a banner. The past-months table printed on the bill is read as well, and the protected-category answer is pre-filled from those months. The person can change it. |
+| **Electricity bill breakdown** | Shows a gauge, a verdict that always pairs color with an icon and words, the configured cliff for this month and for the configured lock window, a line-by-line check against the printed bill, a plain-language explanation with read-aloud, and a protected streak or a countdown drawn from the printed months. |
+| **Meter reading tracker** | Records a mid-month reading, typed or read from a meter photo. The photo path has its own confirm step. A new reading below the previous one, a future date, or a pace of 40 or more units a day blocks “Add reading” until the value is fixed. |
+| **Consumption projection** | From confirmed readings, the engine estimates units still available, a daily budget aimed at the configured safety line, a projected range, a likely crossing date, and a projected bill. One reading uses a wider range. These figures are estimates. |
+| **Appliance usage and what-if simulator** | Starts from presets, calibrates them to the confirmed bill, and lets the household move sliders. A bar chart shows which appliances account for the most estimated units. |
+| **Personalized action plan** | Ranks concrete changes, such as running one appliance for less time. Cuts move in 15-minute steps, stay within half of that appliance’s usual daily time, and skip appliances marked essential (the fridge by default). Unit and rupee effects come from the engine and are labeled approximate. They are not a promised saving. |
+| **History and usage insights** | Charts the last 12 months from the latest bill, and charts units from saved bills against the configured limit. History compares consumption. It does not turn a unit difference into a measured rupee saving. |
+| **English and Urdu** | Both languages use the same pages. Urdu is the default reading direction. `?lang=en` or `?lang=ur` sets the language on any page. There is no separate Urdu site and no translation API. |
+| **Optional Firebase cloud backup** | The app runs on this browser alone. Sign-in with Google or email and password, at `/signup` and `/login`, is optional. A signed-in person gets one Firestore document for confirmed records. Password reset is by email. |
+| **Sample / demo experience** | “Try a sample” uses engine-generated bills and makes no AI or API call. `/sample?id=safe`, `warning`, `crossed`, or `lockedout` opens one directly. A first visit with no saved data can pass through `/welcome` to create an account, sign in, try a sample, or continue on this device. |
 
-## Design and layout
+### Interface
 
-- **Palette:** electric blue `#1E45FB` (primary, sidebar, buttons) and lime `#CDF22B` (highlights, hero, active nav).
-  Contrast: blue on white 6.3:1, blue on lime 4.9:1, ink on lime ~15:1. Lime is never used as text on white.
-  Status colors (green / amber / red / purple) are reserved for verdicts and always paired with an icon and text.
-- **Type:** Archivo Black for English headlines (poster style), Noto Nastaliq Urdu for Urdu, Inter for body text and all numerals.
-- **Responsive:** phones get a top header and a 4-item bottom nav (Home, Bill, Tracker, Plan).
-  On desktop (≥ 1024 px) a blue sidebar holds navigation, the language switch and the privacy note, and the
-  Bill, Tracker and Plan screens use two columns. The sidebar sits on the start edge, so it moves to the right in Urdu.
-- **Accessibility:** 48 px touch targets, visible focus, labels on every input, reduced-motion respected,
-  and reflow with no horizontal overflow at 200 % text size (checked on every main screen).
+The palette is electric blue `#1E45FB` and lime `#CDF22B`. Status colors are reserved for verdicts and always travel with an icon and text. English headlines use Archivo Black, Urdu uses Noto Nastaliq Urdu, and body text and numerals use Inter. Noto Naskh Arabic is the one-line Urdu alternate, switched in `globals.css`.
 
-## The core principle
+Phones use a top header and a four-item bottom nav: Home, Bill, Tracker, and Plan. From 1024 px, a blue sidebar holds navigation, the language switch, and the privacy note, and Bill, Tracker, and Plan use two columns. The sidebar sits on the start edge, so it moves to the right in Urdu. Touch targets are at least 48 px, focus is visible, inputs are labeled, and reduced motion is respected. Reflow without horizontal overflow at 200% text size was checked on every main screen.
 
-> **AI only reads and writes. The engine does all the math.**
+## How it works
 
-- **Reads:** OCR of a bill photo or meter photo, returned as JSON and validated with zod.
-  The user must press Confirm before any value is used.
-- **Writes:** Urdu or English wording of an explanation.
-- **Never:** calculates or invents a number. Every Rs and unit figure comes from the
-  deterministic TypeScript engine in `src/engine/`, or from the user's own confirmed input.
-- **Enforced:** `numberGuard.ts` extracts every number in the AI's wording (Urdu
-  and Arabic-Indic digits included) and rejects the text if any number is outside the
-  allowed set. It also rejects spelled-out numbers such as "two hundred" or "ہزار". On
-  rejection, timeout or error, the deterministic template is shown instead. The guard runs
-  on both the server and the client.
+1. **Scan an electricity bill, or type it.** The photo is compressed in the browser and sent to `/api/extract`. Manual entry opens the same confirm form empty.
+2. **Review and confirm.** Zod has already checked the model output. The person corrects fields and presses Confirm. Nothing from the photo is used before that.
+3. **Read the bill.** The deterministic engine calculates the breakdown, the verdict, and the comparison with the printed lines. `/api/explain` may word the explanation. If that wording fails the number guard, the deterministic template is shown.
+4. **Add meter readings.** Type the meter, or photograph it through `/api/read-meter`, then confirm the digits. Readings stay on this device unless cloud backup is turned on.
+5. **Look at the rest of the month.** The projection uses the household’s own recent daily rate, the configured safety line, and the expected next reading date. It is an estimate, not the bill the company will print.
+6. **Try appliance changes.** What-if sliders and the ranked plan recalculate in the engine. Estimated unit and rupee effects are labeled approximate.
+7. **Review history.** Saved bills and the months printed on the latest bill show how usage has moved. The household can compare periods without treating that chart as a savings claim.
+
+The tracker can also build a Google Calendar reminder (every 3 days, 8 pm, until the expected reading date). The event lives in the person’s own calendar. The app stores nothing for it, and the Google link is opened only when the person taps it.
+
+## Core engineering principle
+
+> **AI reads and writes. The deterministic engine does the math.**
+
+Gemini never decides a tariff, a projection, or an appliance total. The TypeScript engine in `src/engine/` does. The split is enforced in code, not only by convention.
+
+| Role | Who does it |
+|---|---|
+| **Read a bill or meter photo** | Gemini, through `/api/extract` and `/api/read-meter`, in JSON mode with a schema. Zod validates the result and retries once. The person confirms every value. |
+| **Write an explanation** | Gemini, through `/api/explain`, sees engine output only and has about 8 seconds. The fast text model is separate from the photo model. |
+| **Calculate units, rupees, projections, and plans** | `src/engine/`: `tariff.ts`, `projection.ts`, `appliances.ts`, plus sanity checks and dates. The same engine serves the sample bills, so that path makes no network call. |
+| **Stop invented numbers** | `numberGuard.ts` runs on the server and again in the browser. It extracts every number in the wording, including Urdu and Arabic-Indic digits, and rejects spelled-out numbers such as “two hundred” or “ہزار”. A number outside the allowed set rejects the whole text. Wrong-language or mixed-language wording is rejected too. |
+| **Fall back** | Timeout, error, overload, or a failed guard shows the deterministic template from `src/lib/explainTemplate.ts`. The person still sees figures that came from the engine or from their own confirmed input. |
+
+Photo reading tries `gemini-3.8-flash` first, then the fallback models in order, inside the same time budget. The chain can try up to two further models when the primary is busy, slow, or returns invalid output. Override the models with the environment variables below. Without `GEMINI_API_KEY`, scans ask the person to type the bill, and explanations use the templates. The rest of the app still runs.
 
 ## Architecture
 
+AI calls stop at extraction and wording. Tariff, projection, and appliance arithmetic stay in the browser engine.
+
+```mermaid
+flowchart TB
+  subgraph browser [Browser]
+    UI["Next.js frontend"]
+    Engine["Deterministic TypeScript engine<br/>tariff · projection · appliances"]
+    Store["localStorage via Zustand"]
+  end
+
+  subgraph routes [Next.js API route handlers]
+    Read["/api/extract · /api/read-meter"]
+    Explain["/api/explain"]
+    Check["Zod validation and number guards"]
+  end
+
+  Gemini["Gemini API<br/>extraction and explanation wording"]
+  Cloud["Optional Firebase Authentication<br/>and Cloud Firestore"]
+
+  UI -->|"Compressed JPEG, 4 MB cap"| Read
+  Read --> Gemini
+  Gemini -->|"Structured JSON"| Check
+  Check -->|"Fields to confirm"| UI
+  UI -->|"Confirmed values only"| Engine
+  Engine -->|"Calculated figures only"| Explain
+  Explain --> Gemini
+  Gemini -->|"Wording"| Check
+  Check -->|"Accepted text, or the deterministic template"| UI
+  Engine --> Store
+  Store -.->|"Confirmed records, after sign-in"| Cloud
 ```
+
+```text
  Phone (browser, localStorage only)                 Server (Next.js route handlers)
  ┌──────────────────────────────────────┐          ┌────────────────────────────────┐
  │ Scan / Meter photo                   │  image   │ /api/extract   /api/read-meter │
@@ -69,250 +148,270 @@ explain last month's bill after the damage is done. BijliBachat helps people **s
  │ └──────────────────────────────────┘ │◀─────────┼─ numberGuard ✓ or template     │
  │ zustand + persist (localStorage)     │  text    └────────────────────────────────┘
  └──────────────────────────────────────┘
-   "Try a sample" path: engine-generated bills, zero network calls.
+
+Sample path: engine-generated bills, no AI and no API call.
 ```
 
-```
-src/
-  app/            pages: / scan confirm manual sample bill tracker plan history about
-  app/api/        extract · read-meter · explain (server-only Gemini)
-  engine/         tariff.config.json · tariff · projection · appliances · sanity · numberGuard · dates
-  engine/__tests__/  tariff · projection · appliances · sanity · numberGuard · samples · realBills (skipped until filled)
-  lib/            gemini · schemas (zod) · aiSchemas · image · store · format · rateLimit · *Model glue
-  data/           samples (4 illustrative bills) · appliances (presets)
-  i18n/           ur.ts · en.ts · useT() · language store
-  components/     Gauge · Verdict · BillForm · tracker/* · ui …
-```
+## Technology stack
 
-## Tariff sources and the unverified list
+Versions below are the ranges and pins in [`package.json`](package.json).
 
-All values live in [`src/engine/tariff.config.json`](src/engine/tariff.config.json). They come
-from the project brief, which uses widely reported figures. A value is `verified: true` only
-after it matched a real printed bill (two IESCO bills, bill month Oct 2026, 1 kW load: one
-protected at 120 units, one non-protected at 254 units). The About screen shows the same table.
+| Technology | Version in this repo | Role |
+|---|---|---|
+| [Next.js](https://nextjs.org/) (App Router, Turbopack) | 16.4.6 | UI and route handlers |
+| React / React DOM | 19.3.0 | Interface |
+| TypeScript, strict | ^5 | Language. `npm run typecheck` is `tsc --noEmit` |
+| Tailwind CSS and `@tailwindcss/turbopack` | 4.3.3 | Styling, including logical properties for right-to-left layout |
+| Google Gemini via `@google/genai` | ^3.6.1 | Bill OCR, meter OCR, and explanation wording. Server-side only |
+| Zod | ^4.6.7 | Validation of model output and API input |
+| Zustand, with the persist middleware | ^5.1.0 | Client state in `localStorage` |
+| Firebase, modular SDK, loaded on demand | ^13.4.0 | Optional Authentication and Cloud Firestore backup |
+| Recharts | ^3.11.1 | History charts |
+| Vitest | ^5.1.2 | Unit tests |
+| ESLint and `eslint-config-next` | ^9 / 16.4.6 | Linting (`next` core web vitals and TypeScript) |
+
+Browser APIs used directly: Canvas and `createImageBitmap` for compression, `speechSynthesis` for read-aloud, and `localStorage` for persistence. Read-aloud uses an Urdu voice in Urdu mode and an English voice in English mode, and it stays hidden when the browser has no matching voice.
+
+`overrides` pins `@grpc/grpc-js` to ^1.14.7.
+
+## Tariff sources and responsible disclosure
+
+Every rate the engine uses lives in [`src/engine/tariff.config.json`](src/engine/tariff.config.json). The file starts from the project brief. A value is `verified: true` only after it matched a real printed bill.
+
+Two IESCO bills were checked. Both are bill month October 2026, tariff A-1a(01), sanctioned load 1 kW:
+
+- Protected, 120 units. Printed energy `10.54 × 100` and `13.01 × 20` = Rs 1,314.20. Printed fixed charge `300 × 1`.
+- Non-protected, 254 units. Printed energy `33.10 × 254` = Rs 8,407.40. Printed fixed charge `350 × 1`.
+
+[`src/engine/__tests__/realBills.fixtures.ts`](src/engine/__tests__/realBills.fixtures.ts) stores those energy and fixed figures only. Names, addresses, CNIC numbers, consumer IDs, and reference numbers are not in the fixture. The engine matches both energy and fixed charges to the rupee. The test runs when every fixture field it needs is present, and it skips itself if a fixture is left incomplete.
+
+The About screen shows the same table the engine reads.
 
 | Item | Value used | Status |
 |---|---|---|
-| Effective from | 2025-07-01 | unverified (date assumed) |
-| Protected energy | 1–100 @ Rs 10.54 · 101–200 @ Rs 13.01 | **verified** (120 units: 1,314.20) |
-| Non-protected energy | 201–300 @ 33.10 | **verified** (254 units: 8,407.40) |
-| Non-protected energy | 1–100 @ 22.44 · 101–200 @ 28.91 · 701+ @ 47.69 | unverified |
-| Non-protected 301–400 / 401–500 / 501–600 / 601–700 | 38.00 / 40.42 / 42.84 / 45.27 | **placeholders** (interpolated between 38 and 47.69) |
-| Protected fixed | Rs 300 (≤200 units) | **verified** |
-| Protected fixed | Rs 200 (≤100 units) | unverified |
-| Non-protected fixed | Rs 350 (≤300 units) | **verified** |
-| Non-protected fixed | Rs 275 / 300 (≤100 / ≤200) | unverified |
-| Non-protected fixed above 300 | Rs 350 | **placeholder** |
-| `fixedChargeBasis` | `per_kw` (× sanctioned load) — switchable to `flat_by_bracket` | unverified (bills print "300 X 1", but both had a 1 kW load) |
-| `slabMode` (protected) | `incremental` | **verified** ("10.54 X 100", "13.01 X 20") |
-| `nonProtectedSlabMode` | `all_units_at_slab_rate`: every unit at the rate of the slab the total falls in | **verified** ("33.10 X 254"). This makes the 200→201 cliff much larger than step slabs would. |
-| `protectedLimit` / `lockMonths` / `warnAt` / `safetyLine` | 200 / 6 / 180 / 195 | unverified |
+| Effective from | 2025-07-01 | Unverified. The date is assumed. |
+| Protected energy | 1–100 @ Rs 10.54 · 101–200 @ Rs 13.01 | **Verified** against the 120-unit bill (Rs 1,314.20). |
+| Non-protected energy | 201–300 @ Rs 33.10 | **Verified** against the 254-unit bill (Rs 8,407.40). |
+| Non-protected energy | 1–100 @ Rs 22.44 · 101–200 @ Rs 28.91 · 701+ @ Rs 47.69 | Unverified. |
+| Non-protected 301–400 / 401–500 / 501–600 / 601–700 | Rs 38.00 / 40.42 / 42.84 / 45.27 | **Placeholders.** Interpolated between 38 and 47.69. |
+| Protected fixed | Rs 300 at or under 200 units | **Verified.** |
+| Protected fixed | Rs 200 at or under 100 units | Unverified. |
+| Non-protected fixed | Rs 350 at or under 300 units | **Verified.** |
+| Non-protected fixed | Rs 275 / Rs 300 at or under 100 / 200 units | Unverified. |
+| Non-protected fixed above 300 | Rs 350 | **Placeholder.** |
+| `fixedChargeBasis` | `per_kw`, multiplied by sanctioned load. The file can switch to `flat_by_bracket`. | Unverified. Both checked bills print a multiplier of 1, and both had a 1 kW load, so the printout does not separate a flat charge from a per-kW charge. |
+| `slabMode` for protected | `incremental` | **Verified.** The bill prints `10.54 × 100` and `13.01 × 20`. |
+| `nonProtectedSlabMode` | `all_units_at_slab_rate`. Every unit is charged at the rate of the slab the total falls in. | **Verified.** The bill prints `33.10 × 254`. This is why moving from 200 to 201 is a much larger step than incremental slabs would produce. |
+| `protectedLimit` / `lockMonths` / `warnAt` / `safetyLine` | 200 / 6 / 180 / 195 | **Unverified.** These are not a confirmed universal policy. |
 
-Taxes are **not modeled**: GST, electricity duty, FC surcharge, FPA, QTA and TV fee. On a real
-bill they are shown as pass-through lines. For hypothetical bills (projections, plans,
-cliffs) they are estimated as `taxRatio = (total − energy − fixed) / (energy + fixed)` from
-the user's own bill, and every such number is labeled *approximate*.
+### Taxes and adjustments
 
-**Real-bill check:** [`realBills.fixtures.ts`](src/engine/__tests__/realBills.fixtures.ts) holds the
-energy and fixed charges from the two real bills (numbers only, no names or IDs). The engine
-matches both to the rupee. Not modeled but seen on these bills: FPA (~Rs 1.59/unit), QTA
-(~Rs 0.52/unit), FC surcharge, 1.5 % electricity duty, 18 % GST.
+GST, electricity duty, FC surcharge, FPA, QTA, and TV fee are **not modeled as their own rules**. On a real bill they stay pass-through lines.
+
+For a hypothetical figure — a projection, a plan, or a cliff — the engine estimates taxes from that household’s own bill:
+
+`taxRatio = (total − energy − fixed) / (energy + fixed)`
+
+The ratio is clamped at zero. If energy, fixed, or total is missing, the ratio is zero and the hypothetical amount excludes taxes. Every such number is labeled approximate.
+
+On the two checked bills, the lines that exist but are not modeled include FPA (about Rs 1.59 per unit), QTA (about Rs 0.52 per unit), FC surcharge, electricity duty at 1.5%, and GST at 18%. Those observations describe these two bills. They are not encoded as a general tax rule.
+
+Tariff rules differ across distribution companies and change over time. An unverified row above is still an assumption. The 200-unit threshold and the six-month lockout are in that unverified group. The app does not promise a saving, and it does not promise the exact payable amount of a future bill.
+
+<details>
+<summary>Calculation assumptions recorded with the engine</summary>
+
+1. A protected household that goes over the configured limit is billed for that month at non-protected energy and fixed rates. That step is the cliff in this model.
+2. Verdict order: over the limit is **Crossed**, even if the bill already says non-protected. **LockedOut** is a non-protected bill at or under the limit. In the current file, 200 is protected and 201 is crossed. The limit itself is unverified.
+3. For a bill at or under the limit, the cliff shown is the cost of one unit over: the bill at 201 non-protected minus the bill at 200 protected.
+4. The multi-month figure is `lockMonths ×` that one-month cliff, assuming similar use at non-protected rates. It is labeled “if the rule applies.”
+5. The fixed-charge bracket follows the month’s units. Under `per_kw`, the bracket amount is multiplied by sanctioned load. Manual entry pre-fills 1 kW. The person can change it and must confirm it.
+6. Dates on bills are read as day-month-year. A date the parser cannot read is left blank and flagged.
+7. “Now” for a projection is the latest reading’s date. Days remaining run to the editable expected next reading date, which defaults to the previous reading plus 30 days.
+8. The daily budget targets the configured safety line. The hard line is shown beside it.
+9. The crossing date is the first day the expected rate passes the limit. The earlier date, at the high rate, is shown as heavier use.
+10. Plan length is the days left until the next reading when a tracker projection exists. Otherwise it is 30 days from the last bill.
+11. If calibrated appliance hours fall short of the bill, the gap is “other loads.” If they exceed the bill, every appliance is scaled down and the screen says the hours look high.
+12. Sample bills are engine-generated, carry an illustrative 18% tax line, and are badged as samples. Their dates sit relative to today so the tracker demo stays mid-cycle.
+13. “Offline” for the sample path means no API or AI call. Page code still comes from the host, because there is no service worker.
+14. `/sample` and `/manual` were added beyond the original folder list. `/history` was added later. Home is a fourth bottom-nav item so the explainer stays one tap away. History and About stay in the desktop sidebar and are linked from the bill screen and the header.
+15. The dashboard’s 200-versus-201 example uses a 1 kW load and no taxes, is computed live by the engine, and is labeled approximate.
+16. Cloud backup was added after a brief that had ruled out a database. It stays optional. There is no email-verification step. On sign-in, an empty device takes the cloud copy. Otherwise the bill, tracker, and appliances come from whichever side changed last, and history is the union of both, keyed by bill. Later edits upload about 1.5 seconds after they happen.
+17. The welcome check runs in the browser after saved data loads. An app page can appear for a moment before a redirect to `/welcome`. The choice is remembered as `bb-welcomed`. There is no server session to check earlier.
+18. The first-time step indicator hides after the person has opened Plan once.
+19. Protected status from the printed history: if each of the six months printed before the bill is at or under the limit, the bill is treated as protected. That reading matched both October 2026 IESCO bills. A printed “Protected” or “Non-Protected” label still wins, and the person can change the answer. The countdown assumes protected rates return after six months in a row at or under the limit, and it is shown as “as per reports.”
+
+</details>
 
 ## Limitations
 
-- **Projections are estimates.** They extrapolate the user's own recent daily rate. With
-  one reading the range is ±15 %; with more readings it uses the lowest and highest recent
-  rates.
-- **Rules vary by DISCO.** The six-month lock and the way back to protected status are
-  shown as "as per reports — check with your DISCO", never as certain.
-- **Taxes are approximate** for anything that isn't the printed bill.
-- **Photo reading can be wrong.** Bill and meter OCR always go through an editable
-  confirm step with sanity checks, and low-confidence values are highlighted.
-- Rates not marked verified above are still unverified. When the engine and the printed bill disagree, the
-  bill screen says so, and the printed bill is what the user pays.
-- Rate limiting is in-memory, so it is best-effort per serverless instance.
-- No service worker. The PWA can be added to the home screen, but pages that haven't
-  been loaded yet need a connection.
+- **Projections are estimates.** They extend the household’s own recent daily rate. With one reading the range is ±15%. With more readings the range uses the lowest and highest recent rates.
+- **Tariff rows have different levels of evidence.** Verified, unverified, and placeholder values are marked in the table above. The 200-unit limit and the six-month lockout are unverified. The screen tells the household to check with its distribution company.
+- **Taxes on hypothetical scenarios are approximate.** They use the tax ratio from the household’s own bill. They are not a reconstruction of GST, duty, FPA, QTA, or the other pass-through lines.
+- **OCR can be wrong.** Bill and meter photos always pass through an editable confirm step. Sanity checks run, and low-confidence values are highlighted.
+- **Rate limiting is in-memory.** It is best-effort on each serverless instance, not a shared quota.
+- **There is no service worker.** The manifest can add the app to a home screen. Pages that have not been loaded yet still need a connection. This is not a fully offline PWA.
+- **The live deployment depends on its host and on a valid `GEMINI_API_KEY` for photo reading and model-written explanations.** Templates and manual entry cover the gap when the key or the model is unavailable. Cloud backup also needs the Firebase web config described below.
 
-## Setup
-
-Requirements: Node 20.9+ (developed on Node 24) and npm.
-
-```bash
-npm install
-cp .env.example .env.local     # then add your key
-npm run dev                    # http://localhost:3000
-```
-
-| Env var | Required | Default | Notes |
-|---|---|---|---|
-| `GEMINI_API_KEY` | for photo reading + AI wording | — | Server-side only. Without it, scans return a friendly "type it in" error and explanations use the templates. Everything else works. |
-| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Primary model for reading bill and meter photos (most accurate). |
-| `GEMINI_FALLBACK_MODEL` | no | `gemini-3.5-flash-lite,gemini-3.1-flash-lite` | Tried in order if the primary is overloaded, errors, is slow or returns invalid output, all within the same time budget. |
-| `GEMINI_TEXT_MODEL` | no | `gemini-3.5-flash-lite` | Fast model for explanation wording (fits the 8-second limit). |
-| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | no | — | Optional cloud backup. If any is empty, the "Cloud backup" card is hidden and the app is local-only. Public by design; see below. |
-
-### Optional cloud backup (Firebase)
-
-Users can create an account or sign in at `/signup` and `/login` (Google, or email and password with
-"forgot password" by email) to back up and sync their data across devices. Signing in is optional:
-without it the app works exactly as before, on localStorage only.
-
-1. In the [Firebase console](https://console.firebase.google.com), create a project (Analytics not needed).
-2. **Authentication → Get started →** enable **Google** and **Email/Password**.
-3. **Firestore Database → Create database →** production mode, location `asia-south1` (Mumbai).
-4. **Firestore → Rules:** paste the contents of [`firestore.rules`](firestore.rules) and **Publish**.
-5. **Project settings → Your apps → Web (`</>`)**: register an app and copy `apiKey`, `authDomain`,
-   `projectId` and `appId` into the four `NEXT_PUBLIC_FIREBASE_*` variables.
-6. **Authentication → Settings → Authorized domains:** add your deployed domain (e.g. `your-app.vercel.app`).
-
-The Firebase web config is not a secret: it identifies the project, and the security rules decide
-who can read or write. Each user can only read, write or delete their own document `users/{uid}`,
-and the rules reject unknown fields.
-
-**Deploy on Vercel:** import the repo, add `GEMINI_API_KEY` (and the four `NEXT_PUBLIC_FIREBASE_*`
-variables if you want cloud backup), and deploy. `NEXT_PUBLIC_*` values are built into the page,
-so redeploy after changing them.
-
-Useful links for demos: `/sample?id=safe|warning|crossed|lockedout` loads a sample bill
-directly, and `?lang=en` or `?lang=ur` sets the language on any page.
-
-## Tests
-
-```bash
-npm test            # Vitest — engine, sanity, projection, appliances, numberGuard, API safeguards
-npm run typecheck   # tsc --noEmit (strict)
-npm run lint        # ESLint (next/core-web-vitals + TS)
-npm run build       # production build
-```
-
-Coverage includes:
-- tariff boundaries 0/1/100/101/199/200/201/300/301/700/701, for both categories and
-  both slab modes;
-- fixed charges under both bases;
-- `cliffCost` monotonic and positive at 201;
-- verdict boundaries;
-- projection edge cases: zero days, reading below previous, future-dated reading,
-  already over 200, cycle longer than 35 days;
-- calibration and plan ranking;
-- number-guard rejection, including Urdu digits and number words;
-- route safeguards with Gemini mocked: size, type, rate limit, retry once, no raw errors,
-  PII fields stripped;
-- engine vs two real IESCO bills (energy and fixed charges to the rupee);
-- protected status from the printed history (matches both real bills), countdown, month parsing;
-- cloud merge rules, sign-in error mapping, welcome-screen rule, Google Calendar link.
-
-## Assumptions
-
-Decisions made where the brief was ambiguous:
-
-1. **Crossing 200 bills the whole month at non-protected rates.** A protected household
-   that consumes more than 200 units in a month is billed at non-protected energy and fixed
-   rates for that month. This is the "cliff".
-2. **Verdict precedence.** Over 200 units is always **Crossed**, even if the bill already says
-   non-protected. **LockedOut** applies to non-protected bills at or under 200. 200 is
-   protected; 201 is crossed.
-3. **Cliff for bills at or under 200** is shown as the cost of going *1 unit over*: the
-   bill at 201 units non-protected minus the bill at 200 units protected.
-4. **Six-month cost** = `lockMonths × oneMonthCliff`, assuming the household keeps using
-   about the same units at non-protected rates each month. It is labeled "if the rule
-   applies".
-5. **Tax ratio** is clamped to ≥ 0. If the bill lacks energy, fixed or total, the ratio is
-   0, so hypothetical amounts exclude taxes and are labeled approximate.
-6. **Fixed-charge bracket** is chosen by the month's units. Under `per_kw` the bracket
-   amount is multiplied by sanctioned load. Manual entry pre-fills a load of 1 kW, which the
-   user can change and must confirm.
-7. **Higher non-protected slabs** (301–700) are linearly interpolated placeholders between
-   Rs 38.00 and Rs 47.69.
-8. **Dates on bills** are parsed as day-month-year (Pakistani format). Unparseable dates
-   are left blank and flagged for the user.
-9. **Projection "now"** is the latest reading's date. Days remaining run to the editable
-   expected next reading date (default: previous reading + 30 days).
-10. **Daily budget** targets the 195 safety line. The 200 hard line is shown alongside.
-11. **Crossing date** is the first day units exceed 200 at the expected rate. The earliest
-    date, at the high rate, is shown as "with heavier use".
-12. **Meter-reading sanity:** a new reading below the previous one, or implying 40 or more
-    units per day, or with a future date, blocks "Add reading" until fixed.
-13. **Plan:** cuts are made in 15-minute steps, never more than **50 % of an appliance's
-    usual daily time**, and never on appliances marked essential (the fridge by default).
-    The plan period is the days left until the next reading when a tracker projection
-    exists, otherwise 30 days based on the last bill.
-14. **Calibration** uses the bill's units. If the estimate is below the bill, the gap is
-    shown as "other loads". If above, all appliances are scaled down proportionally and the
-    user is told their hours look too high.
-15. **Sample bills** are engine-generated, with an illustrative 18 % tax line. They are
-    clearly badged, dated relative to today so the tracker demo is always mid-cycle, and
-    never call the AI.
-16. **"Offline" sample path** means zero API or AI calls. Page code still loads from the
-    host because there is no service worker.
-17. Two small routes were added beyond the brief's folder list: `/sample` (sample picker)
-    and `/manual` (opens Confirm with an empty form). `/history` was added in Phase 8.
-18. **First-time step indicator** hides after the user has visited the Plan screen once.
-19. **Read-aloud** uses an Urdu voice in Urdu mode and an English voice in English mode,
-    and is hidden when the browser has no matching voice.
-20. **Gemini models.** Photos try `gemini-3.8-flash` first, then fall back to Flash-Lite models when it is
-    busy (live testing showed frequent "503 high demand" on 3.8 Flash). The spec says "retry once"; the chain
-    retries on up to 2 other models instead, still within the 20 s / 15 s budget. Explanations use the fast
-    Flash-Lite model with minimal thinking (about 2 s). The guard also rejects wrong- or mixed-language output.
-    Photo default is `gemini-3.8-flash`, the newest stable Flash model at build
-    time. Google's release notes (Sept 2026) say access to the 2.5 models is being limited to
-    existing users, so it is not the default. Override it with `GEMINI_MODEL`.
-21. **Navigation:** the brief asked for 3 bottom-nav items. A 4th, **Home** (the dashboard), was added so the
-    "how it works" explainer is always one tap away. History and About live in the desktop sidebar and are linked
-    from the Bill screen and the header.
-22. **Dashboard example** ("200 vs 201 units") uses a 1 kW load and no taxes, computed live by the engine and
-    labeled approximate.
-23. **Cloud backup (added after the hackathon brief, which ruled out a database).** Google or
-    email/password sign-in, optional. No email verification step (keeps sign-up to one screen). On sign-in the device and cloud copies are merged: an empty device takes the cloud copy;
-    otherwise the bill, tracker and appliances come from whichever side changed last, and history is
-    the union of both (by bill). After that, changes upload about 1.5 s after they happen.
-24. **Welcome screen.** A first-time visitor (no data on the device, never signed in, never chose) is sent to
-    `/welcome` to pick: create account, sign in, try a sample, or continue without an account. The choice is
-    remembered in localStorage (`bb-welcomed`). The check runs in the browser after the saved data loads, so an
-    app page can show for a moment before the redirect; there is no server session to check earlier.
-25. **Meter-reading reminder.** The tracker offers a repeating calendar event (every 3 days, 8 pm, until the
-    expected reading date) as a Google Calendar link. It lives in the user's own calendar;
-    the app stores nothing and needs no push server. The Google link sends only the reminder text and dates
-    to Google, and only when the user taps it.
-26. **Protected status from the bill's history table.** A bill is treated as protected when each of the 6 months
-    printed before it was at or under 200 units. This matched both real IESCO bills (Oct 2026). A printed
-    "Protected"/"Non-Protected" label still wins; the user can always change the answer. The countdown assumes
-    protected rates return after 6 months in a row at or under 200 ("as per reports").
+When the engine and the printed bill disagree, the bill screen says so. The printed bill remains the amount due.
 
 ## Privacy
 
-- Photos are compressed on the device, sent once to read numbers, and never stored or
-  logged. Re-encoding also strips EXIF metadata.
-- The extraction schema has **no** name, address, CNIC or reference-number fields. Any
-  extra fields the model returns are stripped by zod.
-- By default all user data lives in the browser's localStorage; no account is needed.
-  About → "Delete all my data" wipes it (and signs out first, so the cloud copy is not overwritten).
-- **Optional cloud backup:** a user who signs in (Google or email and password) gets one Firestore document,
-  `users/{uid}`, holding only the confirmed bill numbers, meter readings, appliances and history.
-  Drafts, AI-written text and photos are never uploaded, and the bill record has no name,
-  address, CNIC or reference-number fields. Downloaded data is re-validated with zod.
-  About → "Delete my cloud data" removes the document and signs out. The sign-in email is held
-  by Firebase Authentication only; it is never written to Firestore.
-- The Firebase SDK loads only after the user taps "Sign in" (or on a device already signed in),
-  so the sample path still makes zero network calls.
+- Photos are compressed in the browser, sent once so the model can read numbers, and not retained by the extraction routes. They are not stored or logged by the app. Re-encoding also strips EXIF metadata, including location.
+- The extraction schema has no name, address, CNIC, or reference-number field. Zod strips extra fields the model returns.
+- The default store is this browser’s `localStorage`. No account is required. About → “Delete all my data” clears it. If the person is signed in, that action signs out first so the wipe is not written back over the cloud copy.
+- Cloud backup is optional. A signed-in person has one Firestore document, `users/{uid}`, holding confirmed bill numbers, meter readings, appliances, and history. Drafts, model-written text, and photos are not uploaded. The bill record has no name, address, CNIC, or reference number. Data read back from Firestore is validated with Zod again.
+- About → “Delete my cloud data” deletes that document and signs out. The sign-in email stays in Firebase Authentication. It is not written to Firestore.
+- The Firebase web config identifies the project. [`firestore.rules`](firestore.rules) decide access: a person can read, write, and delete only `users/{uid}`, and unknown fields are rejected. The rules are not an open ruleset.
+- The Firebase SDK loads after the person taps Sign in, or on a device that is already signed in. The sample path still makes no network call.
+- The Google Calendar reminder sends only its text and dates, and only after the person taps the link.
 
-## Disclosure: APIs, libraries and AI tools
+## Getting started
 
-| What | Version | Used for |
-|---|---|---|
-| **Google Gemini API** via `@google/genai` | ^3.6.1 | Bill OCR, meter OCR, wording of explanations (server-side only) |
-| **Next.js** (App Router, Turbopack) | 16.4.6 | Framework, route handlers |
-| **React / React DOM** | 19.3.0 | UI |
-| **TypeScript** (strict) | ^5 | Language |
-| **Tailwind CSS** + `@tailwindcss/turbopack` | 4.3.3 | Styling (logical properties for RTL) |
-| **zod** | ^4.6.7 | Validation of all AI output and API input |
-| **zustand** (+ persist middleware) | ^5.1.0 | State, persisted to localStorage |
-| **Firebase** (`firebase`: Auth + Firestore, modular SDK, lazy-loaded) | ^13.4.0 | Optional Google sign-in and cloud backup |
-| **recharts** | ^3.11.1 | History charts |
-| **Vitest** | ^5.1.2 | Unit tests |
-| **ESLint** + `eslint-config-next` | ^9 / 16.4.6 | Linting |
-| **Google Fonts** via `next/font`: Noto Nastaliq Urdu, Noto Naskh Arabic, Inter, Archivo Black | — | Urdu text (Nastaliq default, Naskh one-line switch in `globals.css`), English body text and all numerals, English display headlines |
-| Browser APIs: Canvas, `createImageBitmap`, Web Speech `speechSynthesis`, localStorage | — | Image compression, read-aloud, persistence |
-| **Claude Code** (Anthropic), an AI coding assistant | — | Wrote and tested this codebase with the developer |
+**Requirements:** Node.js 20.9 or newer (developed on Node.js 24), npm, and Git. Photo reading and model-written explanations need a Gemini API key. The rest of the app runs without one.
 
-No other services, analytics or trackers are used.
+### 1. Clone and install
+
+```bash
+git clone https://github.com/adnanar7/bijli-bachat.git
+cd bijli-bachat
+npm install
+```
+
+### 2. Configure the environment
+
+**Windows (PowerShell)**
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**macOS and Linux**
+
+```bash
+cp .env.example .env.local
+```
+
+Open `.env.local` and set `GEMINI_API_KEY`. Create a key in [Google AI Studio](https://aistudio.google.com/apikey). The key is server-side only. Do not put it in client code or commit `.env.local`.
+
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `GEMINI_API_KEY` | For photo reading and model wording | Empty | Without it, scans ask the person to type the bill, and explanations use the templates. |
+| `GEMINI_MODEL` | No | `gemini-3.8-flash` | Primary model for bill and meter photos. |
+| `GEMINI_FALLBACK_MODEL` | No | `gemini-3.5-flash-lite,gemini-3.1-flash-lite` | Tried in order, at most three, when the primary is overloaded, errors, is slow, or returns invalid output. The chain stays inside the same time budget. |
+| `GEMINI_TEXT_MODEL` | No | `gemini-3.5-flash-lite` | Faster model for explanation wording, sized for the 8-second limit. |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | No | Empty | Optional cloud backup. |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | No | Empty | Optional cloud backup. |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | No | Empty | Optional cloud backup. |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | No | Empty | Optional cloud backup. |
+
+If any of the four `NEXT_PUBLIC_FIREBASE_*` values is empty, the Cloud backup card stays hidden and the app remains local-only. Those four values are public by design. Firestore rules, not secrecy of the web config, protect the documents.
+
+### 3. Run it
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Useful demo routes: `/sample?id=safe`, `/sample?id=warning`, `/sample?id=crossed`, and `/sample?id=lockedout`. Add `?lang=en` or `?lang=ur` on any page.
+
+### Optional cloud backup
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project. Analytics is not required.
+2. **Authentication → Get started.** Enable **Google** and **Email/Password**.
+3. **Firestore Database → Create database.** Production mode, location `asia-south1` (Mumbai).
+4. **Firestore → Rules.** Paste [`firestore.rules`](firestore.rules) and publish.
+5. **Project settings → Your apps → Web.** Register an app and copy `apiKey`, `authDomain`, `projectId`, and `appId` into the four `NEXT_PUBLIC_FIREBASE_*` variables.
+6. **Authentication → Settings → Authorized domains.** Add the deployed domain, for example `your-app.vercel.app`.
+
+### Deploy on Vercel
+
+Import the repository. Set `GEMINI_API_KEY`. Add the four `NEXT_PUBLIC_FIREBASE_*` variables if cloud backup should be available, then deploy. `NEXT_PUBLIC_*` values are baked in at build time, so change them and redeploy.
+
+The current public deployment is [https://bijli-bachat-khaki.vercel.app/](https://bijli-bachat-khaki.vercel.app/).
+
+## Testing
+
+```bash
+npm test            # Vitest
+npm run typecheck   # tsc --noEmit, strict
+npm run lint        # ESLint
+npm run build       # production build
+```
+
+`npm run test:watch` starts Vitest in watch mode.
+
+The suite covers the engine, the guards, and the route safeguards. It includes:
+
+- tariff boundaries at 0, 1, 100, 101, 199, 200, 201, 300, 301, 700, and 701, for both categories and both slab modes
+- fixed charges under both bases
+- cliff cost that stays monotonic and positive at 201 in this model
+- verdict boundaries
+- projection edges: zero days, a reading below the previous one, a future-dated reading, already over the limit, and a cycle longer than 35 days
+- appliance calibration and plan ranking
+- number-guard rejection, including Urdu digits and number words
+- route safeguards with Gemini mocked: size, type, rate limit, a single retry, no raw errors leaked, and identity fields stripped
+- the engine against the two IESCO fixture bills
+- protected status from printed history, the countdown, and month parsing
+- cloud merge rules, sign-in error mapping, the welcome-screen rule, and the Google Calendar link
+- the missing-API-key path for Gemini
+
+No coverage percentage is published here. Run `npm test` for the current result.
+
+## Repository structure
+
+```text
+bijli-bachat/
+├── public/
+│   ├── icons/                 # App icons
+│   └── manifest.json          # Home-screen manifest. No service worker.
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── extract/       # Bill photo → structured fields
+│   │   │   ├── read-meter/    # Meter photo → digits
+│   │   │   └── explain/       # Engine figures → wording
+│   │   ├── page.tsx           # Home
+│   │   ├── scan/              # Bill capture
+│   │   ├── confirm/           # Review extracted or typed fields
+│   │   ├── manual/            # Empty confirm form
+│   │   ├── sample/            # Engine-generated demo bills
+│   │   ├── bill/              # Breakdown and verdict
+│   │   ├── tracker/           # Readings and projection
+│   │   ├── plan/              # Appliances, what-if, action list
+│   │   ├── history/           # Usage charts
+│   │   ├── about/             # Privacy, limits, tariff table
+│   │   ├── welcome/           # First-run choice
+│   │   └── login/  signup/    # Optional account
+│   ├── components/            # Gauge, verdict, bill form, tracker, shell
+│   ├── data/                  # Sample bills and appliance presets
+│   ├── engine/                # Tariff, projection, appliances, guards, tests
+│   ├── i18n/                  # ur.ts, en.ts, language store
+│   └── lib/                   # Gemini client, Zod schemas, store, Firebase glue
+├── .env.example
+├── firestore.rules
+├── eslint.config.mjs
+├── next.config.ts
+├── package.json
+├── tsconfig.json
+├── vitest.config.mts
+└── README.md
+```
+
+## Acknowledgements and disclosure
+
+BijliBachat AI was built for the **Capital Youth Expo Hackathon**, Innovation Sprint, **Track 3 — FinTech & Financial Inclusion**.
+
+External services and libraries used by the app:
+
+- **Google Gemini**, through `@google/genai`, for bill OCR, meter OCR, and explanation wording.
+- **Firebase Authentication** and **Cloud Firestore**, optional, for sign-in and backup of confirmed records.
+- **Google Calendar** links, only after the person taps the meter reminder.
+- The open-source libraries in the stack table above.
+- Fonts loaded with `next/font`: Noto Nastaliq Urdu, Noto Naskh Arabic, Inter, and Archivo Black.
+
+Claude Code, an AI coding assistant from Anthropic, was used with the developer to write and test this codebase.
+
+The project claims no official partnership, sponsorship, award, distribution-company endorsement, or government endorsement. Tariff figures that are not marked verified in the table above are assumptions, placeholders, or observations from two bills, and they need a check against the household’s own distribution company.
